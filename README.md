@@ -1,6 +1,6 @@
 # Offline Evaluation Suite: Label-Free Online Market Routing for LLM Cascades
 
-This repository contains a self-contained, zero-dependency Python offline test harness for validating the ideas, market mechanisms, and evaluation metrics proposed in [Label_Free_Online_Market_Routing_Formulation.pdf](Label_Free_Online_Market_Routing_Formulation.pdf).
+This repository contains a self-contained, zero-dependency Python offline test harness for validating the ideas, market mechanisms, and evaluation metrics proposed in [Label_Free_Online_Market_Routing_Formulation.tex](Label_Free_Online_Market_Routing_Formulation.tex).
 
 ## Requirements
 
@@ -30,10 +30,9 @@ From the repository root (`c:\Users\smaso\Downloads\routing`):
 
 ```text
 routing/
-├── Label_Free_Online_Market_Routing_Formulation.pdf   # Source technical working note
-├── Label_Free_Online_Market_Routing_Formulation.tex   # Updated LaTeX source (with Section 8 & refinements)
+├── Label_Free_Online_Market_Routing_Formulation.tex   # Full LaTeX formulation (with Section 8 & refinements)
 ├── README.md                                          # This file
-├── TODO.md                                            # Pre-live checklist & roadmap before live serving tests
+├── TODO.md                                            # Pre-live checklist & paper experimental/ablation plan
 └── offline_eval/
     ├── simulator.py          # Synthetic-realistic logged query & teacher dataset generator
     ├── estimators.py         # Label-free estimation layer & cardinal calibration

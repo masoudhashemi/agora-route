@@ -210,3 +210,30 @@ Learned CPU Cost Head Spearman Rank Correlation with Realized Cost: **0.829**
 | Exp 11b: Bandit-Market Hybrid learns horizontal domain specialists from 10% feedback | **PASS** | Acc: 0.4955 -> 0.6060; Specialist Match Rate=94.9% |
 
 **Overall Suite Status:** ALL CHECKS PASSED (21/21)
+
+---
+
+## 13. Pareto Frontier Visual Analysis & Discussion (`plots/pareto_1..6.svg`)
+
+Inspecting the six generated Pareto-optimal frontier figures in `offline_eval/plots/` highlights **five strict Pareto-dominance advantages** alongside **two framing nuances** for the paper:
+
+### Clear Pareto Advantages Over Baselines
+1. **Mid-Tier Cost–Accuracy Dominance (`plots/pareto_1_cost_accuracy.svg`, Panel a):**
+   - Across the entire interior budget range (`$0.15–$0.70/query` on `MATH`), **Two-Head + Walrasian** sits strictly above both `Binary Disagreement` and `Confidence` (~15–20% lower spend at matched accuracy), because Head 2 (`u_hat_P`) suppresses escalations on impossible queries where the mid-tier target also fails.
+2. **Strict Cost & Mid-to-High Latency Dominance of Adaptive VoI (`plots/pareto_3_adaptive_voi.svg`):**
+   - *Panel (a) Cost:* `Uniform +1 Extra` drops *below* `Direct Cascade` at low/medium budgets (`$0.10–$0.45`) because universal resampling starves frontier escalations; **Adaptive VoI (`SC-1`)** sits strictly above both curves across the entire budget range.
+   - *Panel (b) Latency:* Saves `50–80 ms` at every accuracy level vs. `Uniform +1` and beats `Direct Cascade` across all accuracy targets above `0.72`.
+3. **Zero-Loss Fairness Knee & Anti-Dumping Savings (`plots/pareto_4_fairness_welfare.svg`):**
+   - *Panel (a):* Moving from `Walrasian` to the `Fisher Knee` shifts horizontally right (`MinLift`: `0.132 -> 0.150`) with near-zero vertical drop in global lift (`PoF` ~0–1%).
+   - *Panel (b):* As per-tenant budget caps grow (`$0.20 -> $0.70`), `Linear Fisher (Sol. B)` marches right to `$0.68/query` (dumping 100% of budget on an already `94%`-accurate easy tenant), while **QL-Fisher (Sol. C)** stays pinned on the left (`$0.12–$0.21/query`), saving **60–70% of real API dollars**.
+4. **Strict Risk–Accuracy Dominance Over Single-Head Routers (`plots/pareto_5_risk_accuracy.svg`):**
+   - `Binary Disagreement` (`6.3%` damaged correct answers, `0.629` acc) and `Confidence` (`5.5%` damage, `0.627` acc) are stuck at single operating points because they lack a target-uncertainty head. Sweeping `gamma in [1.5, 3.0]` places **Two-Head + Market** strictly up-and-left of `Binary Disagreement` (higher accuracy `0.644` *and* fewer broken answers) and reaches low-damage safety regimes (`4.8%` at `gamma = 3.0`) inaccessible to single-head baselines.
+5. **Bandit Cold-Start Dominance & `5–10%` Verification Knee (`plots/pareto_6_bandit_hybrid.svg`):**
+   - *Panel (a):* Warm-started **Bandit–Market Hybrid** strictly dominates `Cold-Start LinUCB-BwK` across all 1,000 queries (`~0.645` vs. `~0.615`), while even a severely miscalibrated hybrid (`alpha_0 = 2.4`) overtakes `LinUCB-BwK` after ~200 queries (~20 audited escalations).
+   - *Panel (b):* Auditing just **`5–10%`** of escalations captures **>80% of total horizontal specialist gain** (`0.49 -> 0.61`), saving 90% of verification compute.
+
+### Two Honest Nuances to Frame Explicitly
+1. **Stationary Non-Saturated Frontier Tie (`plots/pareto_1_cost_accuracy.svg`, Panel b):**
+   - When `e_T(phi) approx 0` and binary `D` is unsaturated, single-head disagreement is already near-optimal (Proposition 1), so our curve sits close to `Binary Disagreement` while beating `Confidence` and `Random` (`21%` cost saved at `CSTQ-3%`). The key advantage is that **one frozen two-head model** achieves this on Frontier (`alpha = 0.2`) *and* dominates on Mid-Tier (`alpha = 1.0`) and saturated `LiveCodeBench` with **zero retraining**.
+2. **Multi-Model Shared Dollar Price vs. Separate Per-Model Sub-Budgets (`plots/pareto_2_multimodel_hull.svg`):**
+   - The 3-tier pool (`C + T_mid + T_front`) strongly dominates the **Static Mixing Hull** of standalone models, but tracks close to the `2-Tier Cascade (C + T_front)` when `T_mid` and `T_front` are assigned separate fixed sub-budgets. On pay-per-token APIs, pricing all targets under **one shared dollar clearing price `p^(t)`** (rather than separate per-model sub-caps) invokes `T_mid` strictly where its gain-per-dollar beats `T_front`, widening the multi-tier advantage.
