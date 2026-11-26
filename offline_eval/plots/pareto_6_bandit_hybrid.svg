@@ -1,0 +1,130 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1065" height="450" viewBox="0 0 1065 450">
+<rect width="100%" height="100%" fill="#FAFAFA"/>
+<text x="532.5" y="24" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="15.5" font-weight="700" fill="#111111">Pareto Frontier 6: Bandit-Market Hybrid Online Adaptation &amp; Verification Knee</text>
+<rect x="70.0" y="62.0" width="430.0" height="330.0" fill="#FFFFFF" stroke="#333333" stroke-width="1.2"/>
+<line x1="87.9" y1="62.0" x2="87.9" y2="392.0" stroke="#EAEAEA" stroke-width="1"/>
+<line x1="87.9" y1="392.0" x2="87.9" y2="397.0" stroke="#333333" stroke-width="1.2"/>
+<text x="87.9" y="411.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#333333">100</text>
+<line x1="177.5" y1="62.0" x2="177.5" y2="392.0" stroke="#EAEAEA" stroke-width="1"/>
+<line x1="177.5" y1="392.0" x2="177.5" y2="397.0" stroke="#333333" stroke-width="1.2"/>
+<text x="177.5" y="411.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#333333">300</text>
+<line x1="267.1" y1="62.0" x2="267.1" y2="392.0" stroke="#EAEAEA" stroke-width="1"/>
+<line x1="267.1" y1="392.0" x2="267.1" y2="397.0" stroke="#333333" stroke-width="1.2"/>
+<text x="267.1" y="411.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#333333">500</text>
+<line x1="379.1" y1="62.0" x2="379.1" y2="392.0" stroke="#EAEAEA" stroke-width="1"/>
+<line x1="379.1" y1="392.0" x2="379.1" y2="397.0" stroke="#333333" stroke-width="1.2"/>
+<text x="379.1" y="411.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#333333">750</text>
+<line x1="491.0" y1="62.0" x2="491.0" y2="392.0" stroke="#EAEAEA" stroke-width="1"/>
+<line x1="491.0" y1="392.0" x2="491.0" y2="397.0" stroke="#333333" stroke-width="1.2"/>
+<text x="491.0" y="411.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#333333">1000</text>
+<line x1="70.0" y1="392.0" x2="500.0" y2="392.0" stroke="#EAEAEA" stroke-width="1"/>
+<line x1="65.0" y1="392.0" x2="70.0" y2="392.0" stroke="#333333" stroke-width="1.2"/>
+<text x="61.0" y="396.0" text-anchor="end" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#333333">0.54</text>
+<line x1="70.0" y1="315.8" x2="500.0" y2="315.8" stroke="#EAEAEA" stroke-width="1"/>
+<line x1="65.0" y1="315.8" x2="70.0" y2="315.8" stroke="#333333" stroke-width="1.2"/>
+<text x="61.0" y="319.8" text-anchor="end" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#333333">0.57</text>
+<line x1="70.0" y1="239.7" x2="500.0" y2="239.7" stroke="#EAEAEA" stroke-width="1"/>
+<line x1="65.0" y1="239.7" x2="70.0" y2="239.7" stroke="#333333" stroke-width="1.2"/>
+<text x="61.0" y="243.7" text-anchor="end" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#333333">0.60</text>
+<line x1="70.0" y1="138.2" x2="500.0" y2="138.2" stroke="#EAEAEA" stroke-width="1"/>
+<line x1="65.0" y1="138.2" x2="70.0" y2="138.2" stroke="#333333" stroke-width="1.2"/>
+<text x="61.0" y="142.2" text-anchor="end" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#333333">0.64</text>
+<line x1="70.0" y1="62.0" x2="500.0" y2="62.0" stroke="#EAEAEA" stroke-width="1"/>
+<line x1="65.0" y1="62.0" x2="70.0" y2="62.0" stroke="#333333" stroke-width="1.2"/>
+<text x="61.0" y="66.0" text-anchor="end" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#333333">0.67</text>
+<text x="285.0" y="50.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13.5" font-weight="600" fill="#111111">(a) Rolling Routed Accuracy vs. Query Index (15-Perm Mean)</text>
+<text x="285.0" y="432.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="500" fill="#222222">Arriving Query Index t (LiveCodeBench)</text>
+<text x="24.0" y="227.0" text-anchor="middle" transform="rotate(-90 24.0 227.0)" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="500" fill="#222222">Rolling Window Accuracy</text>
+<polyline points="79.0,324.3 114.8,334.9 159.6,306.3 222.3,313.7 294.0,338.1 365.6,338.1 428.3,360.3 491.0,324.3" fill="none" stroke="#777777" stroke-width="2.0" stroke-dasharray="5,4" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="79.0" cy="324.3" r="3.5" fill="#777777" stroke="#FFFFFF" stroke-width="0.9"/>
+<circle cx="114.8" cy="334.9" r="3.5" fill="#777777" stroke="#FFFFFF" stroke-width="0.9"/>
+<circle cx="159.6" cy="306.3" r="3.5" fill="#777777" stroke="#FFFFFF" stroke-width="0.9"/>
+<circle cx="222.3" cy="313.7" r="3.5" fill="#777777" stroke="#FFFFFF" stroke-width="0.9"/>
+<circle cx="294.0" cy="338.1" r="3.5" fill="#777777" stroke="#FFFFFF" stroke-width="0.9"/>
+<circle cx="365.6" cy="338.1" r="3.5" fill="#777777" stroke="#FFFFFF" stroke-width="0.9"/>
+<circle cx="428.3" cy="360.3" r="3.5" fill="#777777" stroke="#FFFFFF" stroke-width="0.9"/>
+<circle cx="491.0" cy="324.3" r="3.5" fill="#777777" stroke="#FFFFFF" stroke-width="0.9"/>
+<polyline points="79.0,212.2 114.8,205.8 159.6,184.7 222.3,164.6 294.0,195.3 365.6,169.9 428.3,180.5 491.0,192.1" fill="none" stroke="#E69F00" stroke-width="2.2" stroke-dasharray="3,2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="79.0" cy="212.2" r="3.5" fill="#E69F00" stroke="#FFFFFF" stroke-width="0.9"/>
+<circle cx="114.8" cy="205.8" r="3.5" fill="#E69F00" stroke="#FFFFFF" stroke-width="0.9"/>
+<circle cx="159.6" cy="184.7" r="3.5" fill="#E69F00" stroke="#FFFFFF" stroke-width="0.9"/>
+<circle cx="222.3" cy="164.6" r="3.5" fill="#E69F00" stroke="#FFFFFF" stroke-width="0.9"/>
+<circle cx="294.0" cy="195.3" r="3.5" fill="#E69F00" stroke="#FFFFFF" stroke-width="0.9"/>
+<circle cx="365.6" cy="169.9" r="3.5" fill="#E69F00" stroke="#FFFFFF" stroke-width="0.9"/>
+<circle cx="428.3" cy="180.5" r="3.5" fill="#E69F00" stroke="#FFFFFF" stroke-width="0.9"/>
+<circle cx="491.0" cy="192.1" r="3.5" fill="#E69F00" stroke="#FFFFFF" stroke-width="0.9"/>
+<polyline points="79.0,284.1 114.8,239.7 159.6,163.5 222.3,139.2 294.0,153.0 365.6,133.9 428.3,130.8 491.0,146.6" fill="none" stroke="#D55E00" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="79.0" cy="284.1" r="3.5" fill="#D55E00" stroke="#FFFFFF" stroke-width="0.9"/>
+<circle cx="114.8" cy="239.7" r="3.5" fill="#D55E00" stroke="#FFFFFF" stroke-width="0.9"/>
+<circle cx="159.6" cy="163.5" r="3.5" fill="#D55E00" stroke="#FFFFFF" stroke-width="0.9"/>
+<circle cx="222.3" cy="139.2" r="3.5" fill="#D55E00" stroke="#FFFFFF" stroke-width="0.9"/>
+<circle cx="294.0" cy="153.0" r="3.5" fill="#D55E00" stroke="#FFFFFF" stroke-width="0.9"/>
+<circle cx="365.6" cy="133.9" r="3.5" fill="#D55E00" stroke="#FFFFFF" stroke-width="0.9"/>
+<circle cx="428.3" cy="130.8" r="3.5" fill="#D55E00" stroke="#FFFFFF" stroke-width="0.9"/>
+<circle cx="491.0" cy="146.6" r="3.5" fill="#D55E00" stroke="#FFFFFF" stroke-width="0.9"/>
+<polyline points="79.0,123.3 114.8,115.9 159.6,106.4 222.3,128.6 294.0,147.7 365.6,111.7 428.3,129.7 491.0,150.8" fill="none" stroke="#0072B2" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="79.0" cy="123.3" r="3.5" fill="#0072B2" stroke="#FFFFFF" stroke-width="0.9"/>
+<circle cx="114.8" cy="115.9" r="3.5" fill="#0072B2" stroke="#FFFFFF" stroke-width="0.9"/>
+<circle cx="159.6" cy="106.4" r="3.5" fill="#0072B2" stroke="#FFFFFF" stroke-width="0.9"/>
+<circle cx="222.3" cy="128.6" r="3.5" fill="#0072B2" stroke="#FFFFFF" stroke-width="0.9"/>
+<circle cx="294.0" cy="147.7" r="3.5" fill="#0072B2" stroke="#FFFFFF" stroke-width="0.9"/>
+<circle cx="365.6" cy="111.7" r="3.5" fill="#0072B2" stroke="#FFFFFF" stroke-width="0.9"/>
+<circle cx="428.3" cy="129.7" r="3.5" fill="#0072B2" stroke="#FFFFFF" stroke-width="0.9"/>
+<circle cx="491.0" cy="150.8" r="3.5" fill="#0072B2" stroke="#FFFFFF" stroke-width="0.9"/>
+<rect x="255.0" y="295.0" width="235.0" height="84.0" rx="4" fill="#FFFFFF" fill-opacity="0.92" stroke="#CCCCCC" stroke-width="1"/>
+<line x1="263.0" y1="309.0" x2="283.0" y2="309.0" stroke="#0072B2" stroke-width="2.4"/>
+<circle cx="273.0" cy="309.0" r="3" fill="#0072B2"/>
+<text x="290.0" y="313.0" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#222222">Hybrid (Warm alpha_0 = 0.2)</text>
+<line x1="263.0" y1="327.5" x2="283.0" y2="327.5" stroke="#D55E00" stroke-width="2.4"/>
+<circle cx="273.0" cy="327.5" r="3" fill="#D55E00"/>
+<text x="290.0" y="331.5" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#222222">Hybrid (Self-Heal alpha_0 = 2.4)</text>
+<line x1="263.0" y1="346.0" x2="283.0" y2="346.0" stroke="#E69F00" stroke-width="2.4" stroke-dasharray="3,2"/>
+<text x="290.0" y="350.0" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#222222">Cold-Start LinUCB-BwK</text>
+<line x1="263.0" y1="364.5" x2="283.0" y2="364.5" stroke="#777777" stroke-width="2.4" stroke-dasharray="5,4"/>
+<text x="290.0" y="368.5" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#222222">Frozen Market (alpha_0 = 2.4)</text>
+<rect x="595.0" y="62.0" width="430.0" height="330.0" fill="#FFFFFF" stroke="#333333" stroke-width="1.2"/>
+<line x1="595.0" y1="62.0" x2="595.0" y2="392.0" stroke="#EAEAEA" stroke-width="1"/>
+<line x1="595.0" y1="392.0" x2="595.0" y2="397.0" stroke="#333333" stroke-width="1.2"/>
+<text x="595.0" y="411.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#333333">0%</text>
+<line x1="697.4" y1="62.0" x2="697.4" y2="392.0" stroke="#EAEAEA" stroke-width="1"/>
+<line x1="697.4" y1="392.0" x2="697.4" y2="397.0" stroke="#333333" stroke-width="1.2"/>
+<text x="697.4" y="411.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#333333">10%</text>
+<line x1="799.8" y1="62.0" x2="799.8" y2="392.0" stroke="#EAEAEA" stroke-width="1"/>
+<line x1="799.8" y1="392.0" x2="799.8" y2="397.0" stroke="#333333" stroke-width="1.2"/>
+<text x="799.8" y="411.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#333333">20%</text>
+<line x1="902.1" y1="62.0" x2="902.1" y2="392.0" stroke="#EAEAEA" stroke-width="1"/>
+<line x1="902.1" y1="392.0" x2="902.1" y2="397.0" stroke="#333333" stroke-width="1.2"/>
+<text x="902.1" y="411.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#333333">30%</text>
+<line x1="1004.5" y1="62.0" x2="1004.5" y2="392.0" stroke="#EAEAEA" stroke-width="1"/>
+<line x1="1004.5" y1="392.0" x2="1004.5" y2="397.0" stroke="#333333" stroke-width="1.2"/>
+<text x="1004.5" y="411.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#333333">40%</text>
+<line x1="595.0" y1="392.0" x2="1025.0" y2="392.0" stroke="#EAEAEA" stroke-width="1"/>
+<line x1="590.0" y1="392.0" x2="595.0" y2="392.0" stroke="#333333" stroke-width="1.2"/>
+<text x="586.0" y="396.0" text-anchor="end" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#333333">0.48</text>
+<line x1="595.0" y1="314.4" x2="1025.0" y2="314.4" stroke="#EAEAEA" stroke-width="1"/>
+<line x1="590.0" y1="314.4" x2="595.0" y2="314.4" stroke="#333333" stroke-width="1.2"/>
+<text x="586.0" y="318.4" text-anchor="end" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#333333">0.52</text>
+<line x1="595.0" y1="236.7" x2="1025.0" y2="236.7" stroke="#EAEAEA" stroke-width="1"/>
+<line x1="590.0" y1="236.7" x2="595.0" y2="236.7" stroke="#333333" stroke-width="1.2"/>
+<text x="586.0" y="240.7" text-anchor="end" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#333333">0.56</text>
+<line x1="595.0" y1="159.1" x2="1025.0" y2="159.1" stroke="#EAEAEA" stroke-width="1"/>
+<line x1="590.0" y1="159.1" x2="595.0" y2="159.1" stroke="#333333" stroke-width="1.2"/>
+<text x="586.0" y="163.1" text-anchor="end" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#333333">0.60</text>
+<line x1="595.0" y1="81.4" x2="1025.0" y2="81.4" stroke="#EAEAEA" stroke-width="1"/>
+<line x1="590.0" y1="81.4" x2="595.0" y2="81.4" stroke="#333333" stroke-width="1.2"/>
+<text x="586.0" y="85.4" text-anchor="end" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#333333">0.64</text>
+<text x="810.0" y="50.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13.5" font-weight="600" fill="#111111">(b) Verification Cost vs. Specialist Accuracy (10-Seed Mean)</text>
+<text x="810.0" y="432.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="500" fill="#222222">Online Verification Rate (% of Escalations Audited)</text>
+<text x="549.0" y="227.0" text-anchor="middle" transform="rotate(-90 549.0 227.0)" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="500" fill="#222222">Specialist Stream Accuracy</text>
+<polyline points="595.0,368.0 615.5,252.8 646.2,194.2 697.4,145.6 799.8,130.9 1004.5,104.6" fill="none" stroke="#0072B2" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="595.0" cy="368.0" r="3.5" fill="#0072B2" stroke="#FFFFFF" stroke-width="0.9"/>
+<circle cx="615.5" cy="252.8" r="3.5" fill="#0072B2" stroke="#FFFFFF" stroke-width="0.9"/>
+<circle cx="646.2" cy="194.2" r="3.5" fill="#0072B2" stroke="#FFFFFF" stroke-width="0.9"/>
+<circle cx="697.4" cy="145.6" r="3.5" fill="#0072B2" stroke="#FFFFFF" stroke-width="0.9"/>
+<circle cx="799.8" cy="130.9" r="3.5" fill="#0072B2" stroke="#FFFFFF" stroke-width="0.9"/>
+<circle cx="1004.5" cy="104.6" r="3.5" fill="#0072B2" stroke="#FFFFFF" stroke-width="0.9"/>
+<polygon points="595.0,362.0 601.0,368.0 595.0,374.0 589.0,368.0" fill="#777777" stroke="#111111" stroke-width="1.2"/>
+<text x="603.0" y="381.0" text-anchor="start" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="600" fill="#777777">0% (Symmetric)</text>
+<polygon points="697.4,139.6 703.4,145.6 697.4,151.6 691.4,145.6" fill="#0072B2" stroke="#111111" stroke-width="1.2"/>
+<text x="705.4" y="137.6" text-anchor="start" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="600" fill="#0072B2">10% Knee (+11 pts)</text>
+</svg>

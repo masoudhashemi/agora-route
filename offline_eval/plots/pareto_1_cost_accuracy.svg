@@ -1,0 +1,169 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1065" height="450" viewBox="0 0 1065 450">
+<rect width="100%" height="100%" fill="#FAFAFA"/>
+<text x="532.5" y="24" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="15.5" font-weight="700" fill="#111111">Pareto Frontier 1: Cost-Accuracy Trade-Off &amp; Zero-Retraining Target Swapping</text>
+<rect x="70.0" y="62.0" width="430.0" height="330.0" fill="#FFFFFF" stroke="#333333" stroke-width="1.2"/>
+<line x1="70.0" y1="62.0" x2="70.0" y2="392.0" stroke="#EAEAEA" stroke-width="1"/>
+<line x1="70.0" y1="392.0" x2="70.0" y2="397.0" stroke="#333333" stroke-width="1.2"/>
+<text x="70.0" y="411.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#333333">0.00</text>
+<line x1="165.6" y1="62.0" x2="165.6" y2="392.0" stroke="#EAEAEA" stroke-width="1"/>
+<line x1="165.6" y1="392.0" x2="165.6" y2="397.0" stroke="#333333" stroke-width="1.2"/>
+<text x="165.6" y="411.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#333333">0.20</text>
+<line x1="261.1" y1="62.0" x2="261.1" y2="392.0" stroke="#EAEAEA" stroke-width="1"/>
+<line x1="261.1" y1="392.0" x2="261.1" y2="397.0" stroke="#333333" stroke-width="1.2"/>
+<text x="261.1" y="411.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#333333">0.40</text>
+<line x1="356.7" y1="62.0" x2="356.7" y2="392.0" stroke="#EAEAEA" stroke-width="1"/>
+<line x1="356.7" y1="392.0" x2="356.7" y2="397.0" stroke="#333333" stroke-width="1.2"/>
+<text x="356.7" y="411.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#333333">0.60</text>
+<line x1="452.2" y1="62.0" x2="452.2" y2="392.0" stroke="#EAEAEA" stroke-width="1"/>
+<line x1="452.2" y1="392.0" x2="452.2" y2="397.0" stroke="#333333" stroke-width="1.2"/>
+<text x="452.2" y="411.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#333333">0.80</text>
+<line x1="70.0" y1="392.0" x2="500.0" y2="392.0" stroke="#EAEAEA" stroke-width="1"/>
+<line x1="65.0" y1="392.0" x2="70.0" y2="392.0" stroke="#333333" stroke-width="1.2"/>
+<text x="61.0" y="396.0" text-anchor="end" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#333333">0.40</text>
+<line x1="70.0" y1="318.7" x2="500.0" y2="318.7" stroke="#EAEAEA" stroke-width="1"/>
+<line x1="65.0" y1="318.7" x2="70.0" y2="318.7" stroke="#333333" stroke-width="1.2"/>
+<text x="61.0" y="322.7" text-anchor="end" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#333333">0.48</text>
+<line x1="70.0" y1="245.3" x2="500.0" y2="245.3" stroke="#EAEAEA" stroke-width="1"/>
+<line x1="65.0" y1="245.3" x2="70.0" y2="245.3" stroke="#333333" stroke-width="1.2"/>
+<text x="61.0" y="249.3" text-anchor="end" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#333333">0.56</text>
+<line x1="70.0" y1="172.0" x2="500.0" y2="172.0" stroke="#EAEAEA" stroke-width="1"/>
+<line x1="65.0" y1="172.0" x2="70.0" y2="172.0" stroke="#333333" stroke-width="1.2"/>
+<text x="61.0" y="176.0" text-anchor="end" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#333333">0.64</text>
+<line x1="70.0" y1="98.7" x2="500.0" y2="98.7" stroke="#EAEAEA" stroke-width="1"/>
+<line x1="65.0" y1="98.7" x2="70.0" y2="98.7" stroke="#333333" stroke-width="1.2"/>
+<text x="61.0" y="102.7" text-anchor="end" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#333333">0.72</text>
+<text x="285.0" y="50.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13.5" font-weight="600" fill="#111111">(a) Mid-Tier Target (MATH, alpha = 1.0)</text>
+<text x="285.0" y="432.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="500" fill="#222222">Realized Average Cost ($ / query)</text>
+<text x="24.0" y="227.0" text-anchor="middle" transform="rotate(-90 24.0 227.0)" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="500" fill="#222222">Accuracy</text>
+<polygon points="70.0,364.5 103.5,303.1 137.1,270.1 173.9,246.2 214.9,224.3 268.9,199.5 327.6,181.2 393.8,157.3 434.8,151.8 484.9,149.1 484.9,149.1 70.0,364.5" fill="#0072B2" fill-opacity="0.14" stroke="none"/>
+<polyline points="70.0,364.5 484.9,149.1" fill="none" stroke="#777777" stroke-width="1.6" stroke-dasharray="5,4" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="70.0,364.5 111.5,196.4 161.3,113.7 215.2,73.9 277.4,73.9 360.4,73.9 484.9,73.9" fill="none" stroke="#222222" stroke-width="1.8" stroke-dasharray="3,3" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="70.0,364.5 103.7,314.1 136.9,283.8 173.5,260.0 214.4,235.3 268.2,219.7 327.3,193.1 394.1,170.2 435.2,159.2 484.9,149.1" fill="none" stroke="#009E73" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="70.0" cy="364.5" r="3.5" fill="#009E73" stroke="#FFFFFF" stroke-width="0.9"/>
+<circle cx="103.7" cy="314.1" r="3.5" fill="#009E73" stroke="#FFFFFF" stroke-width="0.9"/>
+<circle cx="136.9" cy="283.8" r="3.5" fill="#009E73" stroke="#FFFFFF" stroke-width="0.9"/>
+<circle cx="173.5" cy="260.0" r="3.5" fill="#009E73" stroke="#FFFFFF" stroke-width="0.9"/>
+<circle cx="214.4" cy="235.3" r="3.5" fill="#009E73" stroke="#FFFFFF" stroke-width="0.9"/>
+<circle cx="268.2" cy="219.7" r="3.5" fill="#009E73" stroke="#FFFFFF" stroke-width="0.9"/>
+<circle cx="327.3" cy="193.1" r="3.5" fill="#009E73" stroke="#FFFFFF" stroke-width="0.9"/>
+<circle cx="394.1" cy="170.2" r="3.5" fill="#009E73" stroke="#FFFFFF" stroke-width="0.9"/>
+<circle cx="435.2" cy="159.2" r="3.5" fill="#009E73" stroke="#FFFFFF" stroke-width="0.9"/>
+<circle cx="484.9" cy="149.1" r="3.5" fill="#009E73" stroke="#FFFFFF" stroke-width="0.9"/>
+<polyline points="70.0,364.5 104.0,304.9 137.0,278.3 173.3,252.7 214.8,228.8 268.7,208.7 327.3,183.9 393.1,168.3 441.6,152.7 484.9,149.1" fill="none" stroke="#D55E00" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="70.0" cy="364.5" r="3.5" fill="#D55E00" stroke="#FFFFFF" stroke-width="0.9"/>
+<circle cx="104.0" cy="304.9" r="3.5" fill="#D55E00" stroke="#FFFFFF" stroke-width="0.9"/>
+<circle cx="137.0" cy="278.3" r="3.5" fill="#D55E00" stroke="#FFFFFF" stroke-width="0.9"/>
+<circle cx="173.3" cy="252.7" r="3.5" fill="#D55E00" stroke="#FFFFFF" stroke-width="0.9"/>
+<circle cx="214.8" cy="228.8" r="3.5" fill="#D55E00" stroke="#FFFFFF" stroke-width="0.9"/>
+<circle cx="268.7" cy="208.7" r="3.5" fill="#D55E00" stroke="#FFFFFF" stroke-width="0.9"/>
+<circle cx="327.3" cy="183.9" r="3.5" fill="#D55E00" stroke="#FFFFFF" stroke-width="0.9"/>
+<circle cx="393.1" cy="168.3" r="3.5" fill="#D55E00" stroke="#FFFFFF" stroke-width="0.9"/>
+<circle cx="441.6" cy="152.7" r="3.5" fill="#D55E00" stroke="#FFFFFF" stroke-width="0.9"/>
+<circle cx="484.9" cy="149.1" r="3.5" fill="#D55E00" stroke="#FFFFFF" stroke-width="0.9"/>
+<polyline points="70.0,364.5 103.5,303.1 137.1,270.1 173.9,246.2 214.9,224.3 268.9,199.5 327.6,181.2 393.8,157.3 434.8,151.8 484.9,149.1" fill="none" stroke="#0072B2" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="70.0" cy="364.5" r="3.5" fill="#0072B2" stroke="#FFFFFF" stroke-width="0.9"/>
+<circle cx="103.5" cy="303.1" r="3.5" fill="#0072B2" stroke="#FFFFFF" stroke-width="0.9"/>
+<circle cx="137.1" cy="270.1" r="3.5" fill="#0072B2" stroke="#FFFFFF" stroke-width="0.9"/>
+<circle cx="173.9" cy="246.2" r="3.5" fill="#0072B2" stroke="#FFFFFF" stroke-width="0.9"/>
+<circle cx="214.9" cy="224.3" r="3.5" fill="#0072B2" stroke="#FFFFFF" stroke-width="0.9"/>
+<circle cx="268.9" cy="199.5" r="3.5" fill="#0072B2" stroke="#FFFFFF" stroke-width="0.9"/>
+<circle cx="327.6" cy="181.2" r="3.5" fill="#0072B2" stroke="#FFFFFF" stroke-width="0.9"/>
+<circle cx="393.8" cy="157.3" r="3.5" fill="#0072B2" stroke="#FFFFFF" stroke-width="0.9"/>
+<circle cx="434.8" cy="151.8" r="3.5" fill="#0072B2" stroke="#FFFFFF" stroke-width="0.9"/>
+<circle cx="484.9" cy="149.1" r="3.5" fill="#0072B2" stroke="#FFFFFF" stroke-width="0.9"/>
+<polygon points="70.0,358.5 76.0,364.5 70.0,370.5 64.0,364.5" fill="#333333" stroke="#111111" stroke-width="1.2"/>
+<text x="78.0" y="358.5" text-anchor="start" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="600" fill="#333333">Cheap C</text>
+<polygon points="484.9,143.1 490.9,149.1 484.9,155.1 478.9,149.1" fill="#333333" stroke="#111111" stroke-width="1.2"/>
+<text x="474.9" y="165.1" text-anchor="end" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="600" fill="#333333">T_mid</text>
+<rect x="275.0" y="275.0" width="215.0" height="102.5" rx="4" fill="#FFFFFF" fill-opacity="0.92" stroke="#CCCCCC" stroke-width="1"/>
+<line x1="283.0" y1="289.0" x2="303.0" y2="289.0" stroke="#0072B2" stroke-width="2.4"/>
+<circle cx="293.0" cy="289.0" r="3" fill="#0072B2"/>
+<text x="310.0" y="293.0" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#222222">Ours (Two-Head + Walrasian)</text>
+<line x1="283.0" y1="307.5" x2="303.0" y2="307.5" stroke="#D55E00" stroke-width="2.4"/>
+<circle cx="293.0" cy="307.5" r="3" fill="#D55E00"/>
+<text x="310.0" y="311.5" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#222222">Binary Disagreement</text>
+<line x1="283.0" y1="326.0" x2="303.0" y2="326.0" stroke="#009E73" stroke-width="2.4"/>
+<circle cx="293.0" cy="326.0" r="3" fill="#009E73"/>
+<text x="310.0" y="330.0" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#222222">Confidence (1 - conf)</text>
+<line x1="283.0" y1="344.5" x2="303.0" y2="344.5" stroke="#222222" stroke-width="2.4" stroke-dasharray="3,3"/>
+<text x="310.0" y="348.5" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#222222">Knapsack Oracle</text>
+<line x1="283.0" y1="363.0" x2="303.0" y2="363.0" stroke="#777777" stroke-width="2.4" stroke-dasharray="5,4"/>
+<text x="310.0" y="367.0" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#222222">Random Routing</text>
+<rect x="595.0" y="62.0" width="430.0" height="330.0" fill="#FFFFFF" stroke="#333333" stroke-width="1.2"/>
+<line x1="595.0" y1="62.0" x2="595.0" y2="392.0" stroke="#EAEAEA" stroke-width="1"/>
+<line x1="595.0" y1="392.0" x2="595.0" y2="397.0" stroke="#333333" stroke-width="1.2"/>
+<text x="595.0" y="411.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#333333">0.00</text>
+<line x1="697.4" y1="62.0" x2="697.4" y2="392.0" stroke="#EAEAEA" stroke-width="1"/>
+<line x1="697.4" y1="392.0" x2="697.4" y2="397.0" stroke="#333333" stroke-width="1.2"/>
+<text x="697.4" y="411.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#333333">0.30</text>
+<line x1="799.8" y1="62.0" x2="799.8" y2="392.0" stroke="#EAEAEA" stroke-width="1"/>
+<line x1="799.8" y1="392.0" x2="799.8" y2="397.0" stroke="#333333" stroke-width="1.2"/>
+<text x="799.8" y="411.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#333333">0.60</text>
+<line x1="902.1" y1="62.0" x2="902.1" y2="392.0" stroke="#EAEAEA" stroke-width="1"/>
+<line x1="902.1" y1="392.0" x2="902.1" y2="397.0" stroke="#333333" stroke-width="1.2"/>
+<text x="902.1" y="411.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#333333">0.90</text>
+<line x1="1004.5" y1="62.0" x2="1004.5" y2="392.0" stroke="#EAEAEA" stroke-width="1"/>
+<line x1="1004.5" y1="392.0" x2="1004.5" y2="397.0" stroke="#333333" stroke-width="1.2"/>
+<text x="1004.5" y="411.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#333333">1.20</text>
+<line x1="595.0" y1="392.0" x2="1025.0" y2="392.0" stroke="#EAEAEA" stroke-width="1"/>
+<line x1="590.0" y1="392.0" x2="595.0" y2="392.0" stroke="#333333" stroke-width="1.2"/>
+<text x="586.0" y="396.0" text-anchor="end" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#333333">0.50</text>
+<line x1="595.0" y1="323.2" x2="1025.0" y2="323.2" stroke="#EAEAEA" stroke-width="1"/>
+<line x1="590.0" y1="323.2" x2="595.0" y2="323.2" stroke="#333333" stroke-width="1.2"/>
+<text x="586.0" y="327.2" text-anchor="end" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#333333">0.60</text>
+<line x1="595.0" y1="254.5" x2="1025.0" y2="254.5" stroke="#EAEAEA" stroke-width="1"/>
+<line x1="590.0" y1="254.5" x2="595.0" y2="254.5" stroke="#333333" stroke-width="1.2"/>
+<text x="586.0" y="258.5" text-anchor="end" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#333333">0.70</text>
+<line x1="595.0" y1="185.7" x2="1025.0" y2="185.7" stroke="#EAEAEA" stroke-width="1"/>
+<line x1="590.0" y1="185.7" x2="595.0" y2="185.7" stroke="#333333" stroke-width="1.2"/>
+<text x="586.0" y="189.7" text-anchor="end" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#333333">0.80</text>
+<line x1="595.0" y1="117.0" x2="1025.0" y2="117.0" stroke="#EAEAEA" stroke-width="1"/>
+<line x1="590.0" y1="117.0" x2="595.0" y2="117.0" stroke="#333333" stroke-width="1.2"/>
+<text x="586.0" y="121.0" text-anchor="end" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#333333">0.90</text>
+<text x="810.0" y="50.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13.5" font-weight="600" fill="#111111">(b) Frontier Target (MMLU-Pro, Swapped alpha = 0.2)</text>
+<text x="810.0" y="432.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="500" fill="#222222">Realized Average Cost ($ / query)</text>
+<text x="549.0" y="227.0" text-anchor="middle" transform="rotate(-90 549.0 227.0)" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="500" fill="#222222">Accuracy</text>
+<polygon points="595.0,359.0 627.9,308.8 661.8,270.3 699.4,232.5 741.0,198.8 794.4,170.6 853.1,140.4 918.6,117.7 959.4,108.1 1009.8,96.4 1009.8,96.4 595.0,359.0" fill="#0072B2" fill-opacity="0.14" stroke="none"/>
+<polyline points="595.0,359.0 1009.8,96.4" fill="none" stroke="#777777" stroke-width="1.6" stroke-dasharray="5,4" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="595.0,359.0 636.5,236.0 686.3,158.0 740.2,106.9 802.4,79.9 885.3,79.9 1009.8,79.9" fill="none" stroke="#222222" stroke-width="1.8" stroke-dasharray="3,3" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="595.0,359.0 627.6,313.6 661.7,275.1 699.1,241.4 740.9,205.0 795.2,177.5 852.8,150.7 916.0,125.9 952.2,117.0 1009.8,96.4" fill="none" stroke="#009E73" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="595.0" cy="359.0" r="3.5" fill="#009E73" stroke="#FFFFFF" stroke-width="0.9"/>
+<circle cx="627.6" cy="313.6" r="3.5" fill="#009E73" stroke="#FFFFFF" stroke-width="0.9"/>
+<circle cx="661.7" cy="275.1" r="3.5" fill="#009E73" stroke="#FFFFFF" stroke-width="0.9"/>
+<circle cx="699.1" cy="241.4" r="3.5" fill="#009E73" stroke="#FFFFFF" stroke-width="0.9"/>
+<circle cx="740.9" cy="205.0" r="3.5" fill="#009E73" stroke="#FFFFFF" stroke-width="0.9"/>
+<circle cx="795.2" cy="177.5" r="3.5" fill="#009E73" stroke="#FFFFFF" stroke-width="0.9"/>
+<circle cx="852.8" cy="150.7" r="3.5" fill="#009E73" stroke="#FFFFFF" stroke-width="0.9"/>
+<circle cx="916.0" cy="125.9" r="3.5" fill="#009E73" stroke="#FFFFFF" stroke-width="0.9"/>
+<circle cx="952.2" cy="117.0" r="3.5" fill="#009E73" stroke="#FFFFFF" stroke-width="0.9"/>
+<circle cx="1009.8" cy="96.4" r="3.5" fill="#009E73" stroke="#FFFFFF" stroke-width="0.9"/>
+<polyline points="595.0,359.0 627.8,308.8 661.9,275.1 699.6,240.1 740.9,201.6 794.5,168.6 853.4,141.1 918.6,121.8 960.7,108.1 1009.8,96.4" fill="none" stroke="#D55E00" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="595.0" cy="359.0" r="3.5" fill="#D55E00" stroke="#FFFFFF" stroke-width="0.9"/>
+<circle cx="627.8" cy="308.8" r="3.5" fill="#D55E00" stroke="#FFFFFF" stroke-width="0.9"/>
+<circle cx="661.9" cy="275.1" r="3.5" fill="#D55E00" stroke="#FFFFFF" stroke-width="0.9"/>
+<circle cx="699.6" cy="240.1" r="3.5" fill="#D55E00" stroke="#FFFFFF" stroke-width="0.9"/>
+<circle cx="740.9" cy="201.6" r="3.5" fill="#D55E00" stroke="#FFFFFF" stroke-width="0.9"/>
+<circle cx="794.5" cy="168.6" r="3.5" fill="#D55E00" stroke="#FFFFFF" stroke-width="0.9"/>
+<circle cx="853.4" cy="141.1" r="3.5" fill="#D55E00" stroke="#FFFFFF" stroke-width="0.9"/>
+<circle cx="918.6" cy="121.8" r="3.5" fill="#D55E00" stroke="#FFFFFF" stroke-width="0.9"/>
+<circle cx="960.7" cy="108.1" r="3.5" fill="#D55E00" stroke="#FFFFFF" stroke-width="0.9"/>
+<circle cx="1009.8" cy="96.4" r="3.5" fill="#D55E00" stroke="#FFFFFF" stroke-width="0.9"/>
+<polyline points="595.0,359.0 627.9,308.8 661.8,270.3 699.4,232.5 741.0,198.8 794.4,170.6 853.1,140.4 918.6,117.7 959.4,108.1 1009.8,96.4" fill="none" stroke="#0072B2" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="595.0" cy="359.0" r="3.5" fill="#0072B2" stroke="#FFFFFF" stroke-width="0.9"/>
+<circle cx="627.9" cy="308.8" r="3.5" fill="#0072B2" stroke="#FFFFFF" stroke-width="0.9"/>
+<circle cx="661.8" cy="270.3" r="3.5" fill="#0072B2" stroke="#FFFFFF" stroke-width="0.9"/>
+<circle cx="699.4" cy="232.5" r="3.5" fill="#0072B2" stroke="#FFFFFF" stroke-width="0.9"/>
+<circle cx="741.0" cy="198.8" r="3.5" fill="#0072B2" stroke="#FFFFFF" stroke-width="0.9"/>
+<circle cx="794.4" cy="170.6" r="3.5" fill="#0072B2" stroke="#FFFFFF" stroke-width="0.9"/>
+<circle cx="853.1" cy="140.4" r="3.5" fill="#0072B2" stroke="#FFFFFF" stroke-width="0.9"/>
+<circle cx="918.6" cy="117.7" r="3.5" fill="#0072B2" stroke="#FFFFFF" stroke-width="0.9"/>
+<circle cx="959.4" cy="108.1" r="3.5" fill="#0072B2" stroke="#FFFFFF" stroke-width="0.9"/>
+<circle cx="1009.8" cy="96.4" r="3.5" fill="#0072B2" stroke="#FFFFFF" stroke-width="0.9"/>
+<line x1="921.5" y1="117.0" x2="1009.8" y2="117.0" stroke="#111111" stroke-width="1.5" stroke-dasharray="4,3"/>
+<polygon points="921.5,117.0 927.5,113.5 927.5,120.5" fill="#111111"/>
+<text x="965.7" y="111.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10.5" font-weight="600" fill="#111111">CSTQ-3%: 21% cost saved</text>
+<polygon points="595.0,353.0 601.0,359.0 595.0,365.0 589.0,359.0" fill="#333333" stroke="#111111" stroke-width="1.2"/>
+<text x="603.0" y="353.0" text-anchor="start" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="600" fill="#333333">Cheap C</text>
+<polygon points="1009.8,90.4 1015.8,96.4 1009.8,102.4 1003.8,96.4" fill="#333333" stroke="#111111" stroke-width="1.2"/>
+<text x="999.8" y="88.4" text-anchor="end" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="600" fill="#333333">T_front</text>
+</svg>

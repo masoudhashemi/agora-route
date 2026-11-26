@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1065" height="450" viewBox="0 0 1065 450">
+<rect width="100%" height="100%" fill="#FAFAFA"/>
+<text x="532.5" y="24" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="15.5" font-weight="700" fill="#111111">Pareto Frontier 4: Multi-Tenant Fairness Knee &amp; Quasi-Linear Anti-Dumping</text>
+<rect x="75.0" y="62.0" width="425.0" height="330.0" fill="#FFFFFF" stroke="#333333" stroke-width="1.2"/>
+<line x1="135.7" y1="62.0" x2="135.7" y2="392.0" stroke="#EAEAEA" stroke-width="1"/>
+<line x1="135.7" y1="392.0" x2="135.7" y2="397.0" stroke="#333333" stroke-width="1.2"/>
+<text x="135.7" y="411.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#333333">0.130</text>
+<line x1="257.1" y1="62.0" x2="257.1" y2="392.0" stroke="#EAEAEA" stroke-width="1"/>
+<line x1="257.1" y1="392.0" x2="257.1" y2="397.0" stroke="#333333" stroke-width="1.2"/>
+<text x="257.1" y="411.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#333333">0.140</text>
+<line x1="378.6" y1="62.0" x2="378.6" y2="392.0" stroke="#EAEAEA" stroke-width="1"/>
+<line x1="378.6" y1="392.0" x2="378.6" y2="397.0" stroke="#333333" stroke-width="1.2"/>
+<text x="378.6" y="411.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#333333">0.150</text>
+<line x1="500.0" y1="62.0" x2="500.0" y2="392.0" stroke="#EAEAEA" stroke-width="1"/>
+<line x1="500.0" y1="392.0" x2="500.0" y2="397.0" stroke="#333333" stroke-width="1.2"/>
+<text x="500.0" y="411.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#333333">0.160</text>
+<line x1="75.0" y1="392.0" x2="500.0" y2="392.0" stroke="#EAEAEA" stroke-width="1"/>
+<line x1="70.0" y1="392.0" x2="75.0" y2="392.0" stroke="#333333" stroke-width="1.2"/>
+<text x="66.0" y="396.0" text-anchor="end" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#333333">0.200</text>
+<line x1="75.0" y1="312.8" x2="500.0" y2="312.8" stroke="#EAEAEA" stroke-width="1"/>
+<line x1="70.0" y1="312.8" x2="75.0" y2="312.8" stroke="#333333" stroke-width="1.2"/>
+<text x="66.0" y="316.8" text-anchor="end" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#333333">0.206</text>
+<line x1="75.0" y1="233.6" x2="500.0" y2="233.6" stroke="#EAEAEA" stroke-width="1"/>
+<line x1="70.0" y1="233.6" x2="75.0" y2="233.6" stroke="#333333" stroke-width="1.2"/>
+<text x="66.0" y="237.6" text-anchor="end" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#333333">0.212</text>
+<line x1="75.0" y1="154.4" x2="500.0" y2="154.4" stroke="#EAEAEA" stroke-width="1"/>
+<line x1="70.0" y1="154.4" x2="75.0" y2="154.4" stroke="#333333" stroke-width="1.2"/>
+<text x="66.0" y="158.4" text-anchor="end" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#333333">0.218</text>
+<line x1="75.0" y1="75.2" x2="500.0" y2="75.2" stroke="#EAEAEA" stroke-width="1"/>
+<line x1="70.0" y1="75.2" x2="75.0" y2="75.2" stroke="#333333" stroke-width="1.2"/>
+<text x="66.0" y="79.2" text-anchor="end" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#333333">0.224</text>
+<text x="287.5" y="50.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13.5" font-weight="600" fill="#111111">(a) Price of Fairness Knee (4-Domain Gateway)</text>
+<text x="287.5" y="432.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="500" fill="#222222">Worst-Domain Lift (MinLift — Fairness)</text>
+<text x="29.0" y="227.0" text-anchor="middle" transform="rotate(-90 29.0 227.0)" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="500" fill="#222222">Global Mean Lift (Efficiency)</text>
+<polyline points="166.1,115.6 378.6,82.6 393.7,115.6 393.7,128.0 378.6,128.0" fill="none" stroke="#0072B2" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="166.1" cy="115.6" r="3.5" fill="#0072B2" stroke="#FFFFFF" stroke-width="0.9"/>
+<circle cx="378.6" cy="82.6" r="3.5" fill="#0072B2" stroke="#FFFFFF" stroke-width="0.9"/>
+<circle cx="393.7" cy="115.6" r="3.5" fill="#0072B2" stroke="#FFFFFF" stroke-width="0.9"/>
+<circle cx="393.7" cy="128.0" r="3.5" fill="#0072B2" stroke="#FFFFFF" stroke-width="0.9"/>
+<circle cx="378.6" cy="128.0" r="3.5" fill="#0072B2" stroke="#FFFFFF" stroke-width="0.9"/>
+<polygon points="166.1,109.6 172.1,115.6 166.1,121.6 160.1,115.6" fill="#7F58AF" stroke="#111111" stroke-width="1.2"/>
+<text x="174.1" y="129.6" text-anchor="start" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="600" fill="#7F58AF">Walrasian (Sol. A)</text>
+<polygon points="378.6,122.0 384.6,128.0 378.6,134.0 372.6,128.0" fill="#0072B2" stroke="#111111" stroke-width="1.2"/>
+<text x="370.6" y="118.0" text-anchor="end" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="600" fill="#0072B2">Fisher Knee</text>
+<rect x="595.0" y="62.0" width="430.0" height="330.0" fill="#FFFFFF" stroke="#333333" stroke-width="1.2"/>
+<line x1="627.1" y1="62.0" x2="627.1" y2="392.0" stroke="#EAEAEA" stroke-width="1"/>
+<line x1="627.1" y1="392.0" x2="627.1" y2="397.0" stroke="#333333" stroke-width="1.2"/>
+<text x="627.1" y="411.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#333333">0.10</text>
+<line x1="723.4" y1="62.0" x2="723.4" y2="392.0" stroke="#EAEAEA" stroke-width="1"/>
+<line x1="723.4" y1="392.0" x2="723.4" y2="397.0" stroke="#333333" stroke-width="1.2"/>
+<text x="723.4" y="411.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#333333">0.25</text>
+<line x1="819.6" y1="62.0" x2="819.6" y2="392.0" stroke="#EAEAEA" stroke-width="1"/>
+<line x1="819.6" y1="392.0" x2="819.6" y2="397.0" stroke="#333333" stroke-width="1.2"/>
+<text x="819.6" y="411.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#333333">0.40</text>
+<line x1="915.9" y1="62.0" x2="915.9" y2="392.0" stroke="#EAEAEA" stroke-width="1"/>
+<line x1="915.9" y1="392.0" x2="915.9" y2="397.0" stroke="#333333" stroke-width="1.2"/>
+<text x="915.9" y="411.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#333333">0.55</text>
+<line x1="1012.2" y1="62.0" x2="1012.2" y2="392.0" stroke="#EAEAEA" stroke-width="1"/>
+<line x1="1012.2" y1="392.0" x2="1012.2" y2="397.0" stroke="#333333" stroke-width="1.2"/>
+<text x="1012.2" y="411.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#333333">0.70</text>
+<line x1="595.0" y1="348.0" x2="1025.0" y2="348.0" stroke="#EAEAEA" stroke-width="1"/>
+<line x1="590.0" y1="348.0" x2="595.0" y2="348.0" stroke="#333333" stroke-width="1.2"/>
+<text x="586.0" y="352.0" text-anchor="end" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#333333">0.92</text>
+<line x1="595.0" y1="260.0" x2="1025.0" y2="260.0" stroke="#EAEAEA" stroke-width="1"/>
+<line x1="590.0" y1="260.0" x2="595.0" y2="260.0" stroke="#333333" stroke-width="1.2"/>
+<text x="586.0" y="264.0" text-anchor="end" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#333333">0.94</text>
+<line x1="595.0" y1="172.0" x2="1025.0" y2="172.0" stroke="#EAEAEA" stroke-width="1"/>
+<line x1="590.0" y1="172.0" x2="595.0" y2="172.0" stroke="#333333" stroke-width="1.2"/>
+<text x="586.0" y="176.0" text-anchor="end" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#333333">0.96</text>
+<line x1="595.0" y1="84.0" x2="1025.0" y2="84.0" stroke="#EAEAEA" stroke-width="1"/>
+<line x1="590.0" y1="84.0" x2="595.0" y2="84.0" stroke="#333333" stroke-width="1.2"/>
+<text x="586.0" y="88.0" text-anchor="end" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" fill="#333333">0.98</text>
+<text x="810.0" y="50.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13.5" font-weight="600" fill="#111111">(b) Easy-Tenant Spend vs. Accuracy (Anti-Dumping)</text>
+<text x="810.0" y="432.0" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="500" fill="#222222">Realized API Spend on EasyMedQA ($ / query)</text>
+<text x="549.0" y="227.0" text-anchor="middle" transform="rotate(-90 549.0 227.0)" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="500" fill="#222222">EasyMedQA Accuracy</text>
+<polyline points="688.9,249.0 751.6,232.5 827.4,161.0 908.1,111.5 998.4,62.0" fill="none" stroke="#D55E00" stroke-width="2.4" stroke-dasharray="5,3" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="688.9" cy="249.0" r="3.5" fill="#D55E00" stroke="#FFFFFF" stroke-width="0.9"/>
+<circle cx="751.6" cy="232.5" r="3.5" fill="#D55E00" stroke="#FFFFFF" stroke-width="0.9"/>
+<circle cx="827.4" cy="161.0" r="3.5" fill="#D55E00" stroke="#FFFFFF" stroke-width="0.9"/>
+<circle cx="908.1" cy="111.5" r="3.5" fill="#D55E00" stroke="#FFFFFF" stroke-width="0.9"/>
+<circle cx="998.4" cy="62.0" r="3.5" fill="#D55E00" stroke="#FFFFFF" stroke-width="0.9"/>
+<polyline points="642.3,276.5 664.6,271.0 679.1,260.0 684.5,260.0 699.1,249.0" fill="none" stroke="#0072B2" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="642.3" cy="276.5" r="3.5" fill="#0072B2" stroke="#FFFFFF" stroke-width="0.9"/>
+<circle cx="664.6" cy="271.0" r="3.5" fill="#0072B2" stroke="#FFFFFF" stroke-width="0.9"/>
+<circle cx="679.1" cy="260.0" r="3.5" fill="#0072B2" stroke="#FFFFFF" stroke-width="0.9"/>
+<circle cx="684.5" cy="260.0" r="3.5" fill="#0072B2" stroke="#FFFFFF" stroke-width="0.9"/>
+<circle cx="699.1" cy="249.0" r="3.5" fill="#0072B2" stroke="#FFFFFF" stroke-width="0.9"/>
+<rect x="755.0" y="335.0" width="258.0" height="47.0" rx="4" fill="#FFFFFF" fill-opacity="0.92" stroke="#CCCCCC" stroke-width="1"/>
+<line x1="763.0" y1="349.0" x2="783.0" y2="349.0" stroke="#0072B2" stroke-width="2.4"/>
+<circle cx="773.0" cy="349.0" r="3" fill="#0072B2"/>
+<text x="790.0" y="353.0" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#222222">QL-Fisher (Sol. C — Saves Budget)</text>
+<line x1="763.0" y1="367.5" x2="783.0" y2="367.5" stroke="#D55E00" stroke-width="2.4" stroke-dasharray="5,3"/>
+<text x="790.0" y="371.5" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#222222">Linear Fisher (Sol. B — Dumps Budget)</text>
+</svg>

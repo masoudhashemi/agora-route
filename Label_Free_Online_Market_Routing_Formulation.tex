@@ -1,0 +1,593 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+
+\setlength{\parskip}{0.45em}
+\setlength{\parindent}{0pt}
+\setlist[itemize]{topsep=0.35em,itemsep=0.3em,leftmargin=1.8em}
+\setlist[enumerate]{topsep=0.35em,itemsep=0.3em,leftmargin=1.8em}
+
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\I}{\mathbb{I}}
+\newcommand{\Prb}{\Pr}
+
+\begin{document}
+
+\begin{center}
+    {\LARGE \textbf{Label-Free Online Market Routing for LLM Cascades}}\\[0.5em]
+    {\large Consolidated Problem Formulation, Market Mechanisms, and Evaluation Framework}\\[1.1em]
+    {\normalsize Masoud Hashemi}\\[0.9em]
+    \rule{\textwidth}{0.4pt}
+\end{center}
+\vspace{0.4em}
+
+% =============================================================================
+\section{Diagnosis of the Baseline Formulation}
+% =============================================================================
+
+In \emph{Routing Without Labels}, cascade routing is framed as an offline ranking problem over a static batch of $n$ queries with a fixed escalation fraction $q$. Escalating query $x$ from a cheap model $C$ to a target model $T$ yields accuracy gain $g(x) = s(x) - c(x) \in \{-1, 0, +1\}$, whose conditional expectation given post-answer features $\phi(x)$ is exact (Proposition~1):
+\begin{equation}
+    \E[g \mid \phi] = e_C(\phi) - e_T(\phi),
+    \label{eq:exact_gain}
+\end{equation}
+where $e_C(\phi) = \Prb(c = 0 \mid \phi)$ and $e_T(\phi) = \Prb(s = 0 \mid \phi)$ are the conditional error probabilities of $C$ and $T$.
+
+To avoid ground-truth correctness labels and frontier API calls during training, the baseline approximates $e_C(\phi)$ by training a classifier on binary disagreement $D(x) = \I[\hat{y}_C(x) \neq \hat{y}_P(x)]$ against a single offline open teacher $P$:
+\begin{equation}
+    \Prb(D = 1 \mid \phi) = e_C(\phi)
+    - \underbrace{\Prb(c = 0, D = 0 \mid \phi)}_{\text{shared mistake}}
+    + \underbrace{\Prb(c = 1, t = 0 \mid \phi)}_{\text{teacher-only error}}.
+    \label{eq:binary_disagreement}
+\end{equation}
+While clean, reducing this identity to a binary disagreement ranker introduces five structural bottlenecks:
+\begin{itemize}
+    \item \textbf{Neglecting $e_T(\phi)$:} Assuming $e_T(\phi) \approx 0$ holds for frontier targets (e.g., Luna/Sol at $\approx 90\%$ accuracy), but fails on mid-tier targets (Qwen3-8B/14B/32B at $66\text{--}70\%$ accuracy), where $e_T(\phi)$ is large and positively correlated with $e_C(\phi)$. In that regime, true expected gain is inverted-U shaped in query difficulty, and estimating $e_C(\phi)$ alone fails to beat confidence.
+    \item \textbf{Correlated and saturated binary targets:} A single same-family teacher (Qwen3-8B for Qwen3-1.7B) introduces shared blind spots ($10.6\%$ of MMLU-Pro queries). Moreover, difficult offline datasets saturate binary $D$ ($88\%$ disagreement on CodeContests), collapsing the signal and causing failure on LiveCodeBench.
+    \item \textbf{Static offline batching:} Sorting a fixed batch of $n$ queries to escalate $\mathrm{top}_q$ cannot operate in live serving and breaks under train-test distribution shift.
+    \item \textbf{Uniform cost and symmetric utility:} Measuring budget by escalation fraction $q$ ignores token-length variance across queries, and $g = s - c$ penalizes damaging a correct answer ($-1$) no more than failing to repair a wrong one ($+1$).
+    \item \textbf{Non-adaptive resampling:} Combining the router with one extra cheap sample (``Ours + 1 extra'') improves accuracy, but pays the resampling cost uniformly on every query rather than selectively on borderline ones.
+\end{itemize}
+
+% =============================================================================
+\section{Estimation Layer: Decoupled Soft-Label Valuations}
+\label{sec:estimation}
+% =============================================================================
+
+To resolve the estimation bottlenecks while remaining $100\%$ label-free and requiring zero frontier calls during training, we replace binary disagreement with a decoupled, cardinally calibrated two-head estimator.
+
+\subsection{Offline Target Construction (Run Once)}
+
+Run $C$ and a strong open teacher $P$ (ideally a cross-family ensemble of $K$ open models, or $K$ samples from a strong 70B--120B open teacher) on unlabeled training queries $\{x_i\}_{i=1}^N$, obtaining teacher answers $\{\hat{y}_P^{(j)}(x_i)\}_{j=1}^K$. Define two continuous targets in $[0, 1]$:
+\begin{align}
+    d(x_i) &= 1 - \frac{1}{K} \sum_{j=1}^K \I\!\left[\hat{y}_P^{(j)}(x_i) = \hat{y}_C(x_i)\right]
+    && \text{(soft disagreement: proxy for $e_C$)}, \label{eq:soft_d} \\
+    u_P(x_i) &= 1 - \max_y \frac{1}{K} \sum_{j=1}^K \I\!\left[\hat{y}_P^{(j)}(x_i) = y\right]
+    && \text{(teacher uncertainty: proxy for $e_P$)}. \label{eq:soft_u}
+\end{align}
+
+\subsection{Training and Cardinal Calibration}
+\label{sec:calibration}
+
+Train two independent, lightweight CPU models (e.g., L2-regularized logistic regression over post-answer text/confidence or hidden-state features $\phi$) using a strictly proper scoring rule (soft binary cross-entropy or Brier score), followed by post-hoc temperature scaling or isotonic calibration on the validation split:
+\begin{itemize}
+    \item \textbf{Head 1:} $\hat{p}_D(\phi) \approx \E[d(x) \mid \phi] \approx e_C(\phi)$.
+    \item \textbf{Head 2:} $\hat{u}_P(\phi) \approx \E[u_P(x) \mid \phi] \approx e_P(\phi)$.
+\end{itemize}
+
+\subsection{Target-Swappable Valuation}
+
+For any unseen candidate model $m \in \{1, \dots, M\}$ (with $m = 0$ denoting keeping $C$'s answer, $\hat{v}_0 = 0$), compute the risk-adjusted expected gain at runtime:
+\begin{equation}
+    \hat{v}_m(\phi_t) = \hat{p}_D(\phi_t) - \alpha_m \hat{u}_P(\phi_t),
+    \qquad
+    \alpha_m \approx \gamma \cdot \frac{e_m}{e_P}.
+    \label{eq:valuation}
+\end{equation}
+\begin{itemize}
+    \item \textbf{Target adaptation without retraining:} Swapping $T$ from a mid-tier 32B model ($\alpha_m \approx 1.0$) to a frontier API ($\alpha_m \approx 0.2$) requires changing only the scalar $\alpha_m$ in the serving configuration. When public benchmark priors are unavailable, $e_m / e_P$ can also be estimated label-free on a small unlabeled probe set ($\approx 150\text{--}200$ validation queries) by measuring $T$'s disagreement against high-consensus teacher predictions ($u_P(x) \le 0.15$) relative to $\E[u_P(x)]$.
+    \item \textbf{Risk aversion:} Setting $\gamma > 1$ incorporates asymmetric damage aversion directly into $\alpha_m$, suppressing risky escalations to noisy mid-tier targets.
+    \item \textbf{Synergy with market bidding:} Online markets rely on cardinal cost-benefit ratios rather than ordinal rankings alone. Soft targets prevent saturation on hard domains and yield smooth bid distributions that stabilize online price discovery.
+\end{itemize}
+
+\subsection{Per-Query Cost Predictor Design}
+\label{sec:cost_predictor}
+
+Alongside $\hat{p}_D(\phi)$ and $\hat{u}_P(\phi)$, the market layer requires a per-query cost predictor $\hat{k}_m(\phi)$ estimating the expected dollar or token spend of invoking target model $m$. Empirical ablations on coding workloads demonstrate that predicting expected cost alone captures a substantial share of routing gains over random selection---often rivaling accuracy prediction---because task scope predicts token spend more cleanly than it predicts accuracy gaps.
+
+In a pre-generation router, predicting expected run length or token cost requires paying extra prefill GPU latency to extract intermediate layer activations (which correlate strongly, around $0.6$ Spearman, with agent step count). By contrast, a post-answer cascade obtains this signal \textbf{at zero additional GPU overhead}: because the cheap model $C$ has already executed a full forward pass, its intermediate hidden states and generated response length are already in memory, allowing a lightweight CPU regression head $\hat{k}_m(\phi)$ (e.g., log-linear ridge regression with Duan's smearing correction) to predict target output length and dollar cost in sub-millisecond time.
+
+% =============================================================================
+\section{Decision Layer: Market Formulations}
+\label{sec:decision}
+% =============================================================================
+
+Given calibrated valuations $\hat{v}_m(\phi_t)$ and predicted per-query token costs $\hat{k}_m(\phi_t)$, the decision layer handles budget compliance, variable token costs, and distribution shift online. Setting aside Cournot competition---where selfish quantity withholding introduces deadweight loss in a centralized router---three economic equilibrium formulations emerge depending on the deployment objective.
+
+\subsection{Solution A: Online Cost-Weighted Walrasian Market (+ Adaptive VoI)}
+\label{sec:walrasian}
+
+\emph{Best for single-objective cascades, maximum aggregate accuracy, and adaptive resampling.}
+
+\textbf{Global Problem.} Maximize total expected accuracy gain subject to per-model average spend budgets $B_m$:
+\begin{equation}
+    \max_{\pi} \; \E_\phi\!\left[\sum_{m=0}^M \pi_m(\phi)\, \hat{v}_m(\phi)\right]
+    \quad \text{s.t.} \quad
+    \E_\phi\!\left[\pi_m(\phi)\, \hat{k}_m(\phi)\right] \le B_m \quad \forall m \in \{1, \dots, M\}.
+    \label{eq:walrasian_global}
+\end{equation}
+
+\textbf{Online Decision Rule (Net Surplus Maximization).} Each model $m$ maintains a dynamic clearing price $p_m^{(t)} \ge p_{m,\min}$ (with $p_0 = 0$). Each query $x_t$ is routed to:
+\begin{equation}
+    m^*(x_t) = \arg\max_{m \in \{0, \dots, M\}} \Big(\hat{v}_m(\phi_t) - p_m^{(t)} \hat{k}_m(\phi_t)\Big).
+    \label{eq:walrasian_rule}
+\end{equation}
+In a 2-model cascade ($C$ vs.\ $T$), this simplifies to a gain-per-dollar threshold: escalate if and only if
+\begin{equation}
+    \frac{\hat{p}_D(\phi_t) - \alpha_T \hat{u}_P(\phi_t)}{\hat{k}_T(\phi_t)} > p_T^{(t)}.
+    \label{eq:walrasian_2model}
+\end{equation}
+
+\textbf{Online Price Discovery (T\^atonnement).} After observing the actual realized token cost $k_{m^*}(x_t)$ (requiring no ground-truth accuracy labels), update each model's clearing price via projected dual ascent:
+\begin{equation}
+    p_m^{(t+1)} = \max\!\Big(p_{m,\min},\; p_m^{(t)} + \eta_t \big(k_m(x_t)\I[m^*(x_t) = m] - B_m\big)\Big),
+    \label{eq:walrasian_update}
+\end{equation}
+where $p_{m,\min} = 0$ when exhausting a committed spend/compute budget $B_m$, or $p_{m,\min} = \lambda_{\mathrm{API}} > 0$ when enforcing a minimum acceptable accuracy-gain-per-dollar ROI on pay-per-token APIs.
+
+\textbf{Adaptive Value of Information (VoI) Extension.} Treat ``keep $C$'', ``draw 1 extra cheap sample (SC-1) and re-score'', and ``escalate directly to $T$'' as competing actions priced by $p^{(t)}$ (accounting for sequential round-trip overhead $\hat{k}_C + \lambda_{\mathrm{lat}}$ and empirically calibrated label-free posteriors $\E[d \mid \hat{p}_D, \I[\hat{y}_{C,1} \neq \hat{y}_{C,2}]]$ on the validation split). Easy queries stop at zero extra samples; borderline queries pay for one cheap resample to resolve uncertainty; clearly hard queries bypass resampling and escalate directly to $T$.
+
+\subsection{Solution B: Online Cost-Weighted Linear Fisher Market}
+\label{sec:linear_fisher}
+
+\emph{Best for fixed sunk-cost GPU clusters shared across multi-domain or multi-tenant gateways.}
+
+\textbf{Global Problem.} When multiple domains or tenants $g \in \{1, \dots, G\}$ (e.g., MATH, MedQA, FinQA, Code) share a model pool with capacities $s_m$, utilitarian Walrasian routing funnels budget into high-lift domains and can starve lower-lift ones. A Linear Fisher market assigns each domain a priority budget $B_g$ and maximizes Nash Social Welfare via the Eisenberg--Gale program over model allocations $a_{gm}$:
+\begin{equation}
+    \max_{a \ge 0} \; \sum_{g=1}^G B_g \log\!\left(\sum_{m=1}^M \hat{v}_{gm} a_{gm}\right)
+    \quad \text{s.t.} \quad
+    \sum_{g=1}^G \hat{k}_m a_{gm} \le s_m \quad \forall m.
+    \label{eq:linear_fisher}
+\end{equation}
+
+\textbf{Online Decision Rule (Bang-per-Buck with Pacing).} Each domain $g$ maintains an unbounded online pacing multiplier $\beta_g^{(t)} > 0$ (adjusted to spend $B_g$) and routes each query to the model maximizing gain per dollar of market price:
+\begin{equation}
+    m^*(x_t) = \arg\max_m \frac{\hat{v}_{gm}(\phi_t)}{p_m^{(t)} \hat{k}_m(\phi_t)}.
+    \label{eq:bpb_rule}
+\end{equation}
+
+\textbf{Limitation of Linear Fisher (Budget Dumping).} In a standard Linear Fisher market, unspent budget carries zero utility: every domain or tenant $g$ is forced to exhaust $100\%$ of its budget $B_g$ regardless of how small the marginal accuracy gains are. While acceptable for fixed sunk-cost GPU clusters whose idle capacity expires anyway, this ``use-it-or-lose-it'' behavior wastes real API dollars whenever a domain experiences a stretch of easy queries where the cheap model $C$ is already highly accurate.
+
+\subsection{Solution C (Recommended Upgrade): Online Quasi-Linear Fisher Market}
+\label{sec:ql_fisher}
+
+\emph{Unifies Walrasian efficiency and Fisher fairness while preventing budget dumping on easy traffic.}
+
+\textbf{Global Problem (First-Price Pacing Equilibrium).} A \textbf{Quasi-Linear Fisher Market} resolves budget dumping by giving each tenant $g \in \{1, \dots, G\}$ an explicit outside option: keeping $C$'s answer ($m = 0, \hat{v}_{g0} = 0, \hat{k}_0 = 0$) and retaining unspent budget. Expressing tenant $g$'s market-clearing budget as $B_g^{\mathrm{mkt}} > 0$ (in accuracy-equivalent market units matching $p_m \hat{k}_m$), each tenant maximizes net surplus:
+\begin{equation}
+    \max_{a_g \ge 0} \; \sum_{m=1}^M \big(\hat{v}_{gm} - p_m \hat{k}_m\big) a_{gm}
+    \quad \text{s.t.} \quad
+    \sum_{m=1}^M p_m \hat{k}_m a_{gm} \le B_g^{\mathrm{mkt}}.
+    \label{eq:ql_primal}
+\end{equation}
+Introducing model clearing prices $p_m \ge p_{m,\min}$ (for target per-step supplies $s_m > 0$) and tenant pacing multipliers $\beta_g \in (0, 1]$, the exact dual of the Quasi-Linear Eisenberg--Gale (QL-EG) convex program is:
+\begin{equation}
+    \min_{\substack{p \ge p_{\min} \\ \beta \in (0, 1]^G}} D(p, \beta)
+    = \sum_{m=1}^M s_m p_m - \sum_{g=1}^G B_g^{\mathrm{mkt}} \log \beta_g
+    + \E_{(g, \phi)}\!\left[\max_{m \in \{0, \dots, M\}} \Big(\beta_g \hat{v}_{gm}(\phi) - p_m \hat{k}_m(\phi)\Big)\right].
+    \label{eq:ql_dual}
+\end{equation}
+
+\textbf{Unified Per-Query Decision Rule.} When query $x_t$ arrives from tenant $g_t$ with features $\phi_t$, the router executes the inner maximization:
+\begin{equation}
+    m^*(x_t) = \arg\max_{m \in \{0, \dots, M\}} \Big(\beta_{g_t}^{(t)} \hat{v}_{g_t m}(\phi_t) - p_m^{(t)} \hat{k}_m(\phi_t)\Big).
+    \label{eq:ql_rule}
+\end{equation}
+\begin{itemize}
+    \item \textbf{No budget dumping:} If tenant $g$ receives easy queries and does not exhaust its budget, its pacing multiplier clips at $\beta_g = 1$; it escalates only when $\hat{v}_{gm} \ge p_m \hat{k}_m$ and saves the remaining API dollars.
+    \item \textbf{Automatic pacing under load:} When tenant $g$ overspends its budget, $\beta_g$ drops below $1$, shading its bids down so only its highest-gain-per-dollar queries escalate.
+    \item \textbf{Complete unification:} Setting $G = 1$ (with unconstrained $\beta_1 \equiv 1$) collapses Quasi-Linear Fisher identically into the Walrasian net-surplus formulation (Solution~A).
+\end{itemize}
+
+\textbf{Online Dual Updates and Dimensional Consistency.} After observing realized token or dollar cost $k_{m^*}(x_t)$, model clearing prices update via projected dual ascent with reservation floor $p_{m,\min} \ge 0$:
+\begin{equation}
+    p_m^{(t+1)} = \max\!\Big(p_{m,\min},\; p_m^{(t)} + \eta_p \big(k_m(x_t)\I[m^*(x_t) = m] - s_m\big)\Big)
+    \qquad \forall m \in \{1, \dots, M\}.
+    \label{eq:ql_price_update}
+\end{equation}
+On fixed sunk-cost GPU clusters where idle capacity expires, set $p_{m,\min} = 0$. On pay-per-token API gateways where $s_m = \sum_{g=1}^G B_g^{\mathrm{USD}}$ acts as an aggregate spend cap, set $p_{m,\min} = \lambda_{\mathrm{API}} > 0$ (the minimum acceptable expected accuracy gain per dollar spent). Without $p_{m,\min} > 0$, whenever an easy-traffic tenant saves its budget (while other tenants remain capped at $B_g^{\mathrm{USD}}$) or when all tenants simultaneously receive easy traffic, aggregate spend falls below $s_m$ and drives $p_m^{(t)} \to 0$, re-inducing budget dumping.
+
+Because $k_m(x_t)$ and $s_m$ in~\eqref{eq:ql_price_update} are measured in real cost units (USD or tokens) whereas $\hat{v}_{gm}$ in~\eqref{eq:ql_rule} is dimensionless accuracy gain, $p_m^{(t)}$ carries units of \emph{accuracy gain per dollar}. Consequently, $p_{m^*}^{(t)} k_{m^*}(x_t)$ and $\beta_g^{(t)} \hat{v}_{gm^*}$ are in accuracy-gain units rather than USD. Preserving dimensional consistency yields two clean online pacing updates for $\beta_g^{(t)}$:
+\begin{itemize}
+    \item \textbf{Option A: Exact QL-EG Dual Update (Mirror Descent in Log-Space).} Given dimensionless tenant priority shares $w_g \in \Delta^G$ ($\sum_{g=1}^G w_g = 1$), align units with total market supply value via $B_g^{\mathrm{mkt},(t)} = w_g \sum_{m=1}^M p_m^{(t)} s_m$ and take a log-space subgradient step on $D(p, \beta)$ ($\theta_g = \log \beta_g \le 0$):
+    \begin{equation}
+        \beta_g^{(t+1)} = \min\!\left(1,\; \beta_g^{(t)} \exp\!\Big(\eta_\beta \big(B_g^{\mathrm{mkt},(t)} - \beta_g^{(t)} \hat{v}_{g m^*}(\phi_t)\I[g_t = g]\big)\Big)\right)
+        \qquad \forall g \in \{1, \dots, G\}.
+        \label{eq:ql_pacing_a}
+    \end{equation}
+    \item \textbf{Option B: Direct Spend-Based Pacing (Unit-Consistent Autobidding).} When tenant budgets $B_g^{\mathrm{USD}}$ are specified directly in real API dollars (matching $k_m$ and $s_m$), parameterize $\beta_g = \frac{1}{1 + \mu_g}$ via the budget shadow price $\mu_g \ge 0$ and run projected dual ascent directly on \emph{realized dollar spend} $k_{m^*}(x_t)$ (omitting $p_{m^*}^{(t)}$ so both terms are in USD, completely decoupling strict dollar-budget compliance from any scaling error in $\hat{v}_{gm}$ or $p_m^{(t)}$):
+    \begin{equation}
+        \mu_g^{(t+1)} = \max\!\Big(0,\; \mu_g^{(t)} + \eta_\mu \big(k_{m^*}(x_t)\I[g_t = g] - B_g^{\mathrm{USD}}\big)\Big),
+        \qquad
+        \beta_g^{(t+1)} = \frac{1}{1 + \mu_g^{(t+1)}}.
+        \label{eq:ql_pacing_b}
+    \end{equation}
+    \emph{(Note: If pooling heterogeneous GPU models whose supplies $s_m$ are measured in distinct token rates rather than a common USD currency, replace $k_{m^*}(x_t) - B_g^{\mathrm{USD}}$ in~\eqref{eq:ql_pacing_b} with market-valued spend $p_{m^*}^{(t)} k_{m^*}(x_t) - B_g^{\mathrm{mkt},(t)}$.)}
+\end{itemize}
+
+\textbf{Practical Pacing Implementation Notes.}
+\begin{itemize}
+    \item \textbf{Step-size regimes and smoothing:} Use decaying step sizes ($\eta_t \propto t^{-1/2}$) on stationary benchmarks to achieve $O(\sqrt{T})$ regret, or small constant step sizes ($\eta_p, \eta_\beta, \eta_\mu$)---optionally paired with an unbiased exponential moving average (EMA) of budget-normalized excess spend $(k_{m^*} - B)/B$ and CUSUM change-point resets---so $p_m^{(t)}$ and $\beta_g^{(t)}$ adapt rapidly to non-stationary shifts without oscillating on long-token outliers.
+    \item \textbf{Lower-bound clipping:} Under Option~A, clamp $\beta_g^{(t)} \in [\beta_{\min}, 1]$ (e.g., $\beta_{\min} = 10^{-3}$) to prevent numerical underflow during sudden traffic spikes.
+    \item \textbf{Global vs.\ per-tenant clock:} Updating all $g$ on every step $t$ with $\I[g_t = g]$ defines $B_g^{\mathrm{USD}}$ as tenant $g$'s budget per \emph{global} query. To specify $B_g^{\mathrm{local}}$ per \emph{own} query instead, update $\beta_g$ (or $\mu_g$) only on steps where $g_t = g$ and drop $\I[g_t = g]$.
+\end{itemize}
+
+\begin{table}[t]
+\centering
+\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\textwidth}{>{\bfseries}p{0.19\textwidth} Y Y Y}
+\toprule
+Market Formulation & \textbf{Core Mechanism} & \textbf{Best Use Case} & \textbf{Primary Limitation} \\
+\midrule
+Quasi-Linear Walrasian (Sol.~A) &
+Global prices $p_m^{(t)}$; net surplus $\hat{v}_m - p_m \hat{k}_m$ &
+Single-tenant cascades maximizing aggregate accuracy &
+Can starve low-lift domains in shared multi-tenant gateways \\
+Linear Fisher (Sol.~B) &
+Eisenberg--Gale ($\sum B_g \log u_g$); bang-per-buck $\hat{v}_{gm} / (p_m \hat{k}_m)$ &
+Fixed sunk-cost GPU clusters where idle capacity expires &
+Forces ``use-it-or-lose-it'' spend; wastes API dollars on easy streams \\
+Quasi-Linear Fisher (Sol.~C, Rec.) &
+Pacing $\beta_g \in (0, 1]$ + prices $p_m \ge p_{m,\min}$; $\beta_g \hat{v}_{gm} - p_m \hat{k}_m$ &
+Multi-tenant API gateways needing fairness without budget dumping &
+Slightly more state ($G$ pacing multipliers + $M$ model prices) \\
+Hylland--Zeckhauser &
+Equilibrium over randomized lotteries $\pi_m(\phi)$ &
+Small-batch indivisible queries where discrete rounding hurts &
+Unnecessary overhead for high-throughput online streams \\
+Arrow--Debreu Exchange &
+Tenants own initial GPU endowments and barter capacity &
+Federated orgs trading idle capacity across private clusters &
+Overly complex for centralized pools or external APIs \\
+Wardrop (+ Pigouvian Tolls) &
+Self-interested flows balanced by congestion/latency &
+Decentralized routing under heavy GPU queuing latency &
+Suffers Price of Anarchy without tolls; with tolls, reduces to Lyapunov / Walrasian \\
+\bottomrule
+\end{tabularx}
+\caption{Comparison of market equilibrium formulations for online LLM routing.}
+\label{tab:market_comparison}
+\end{table}
+
+\subsection{Comparing Market Equilibrium Formulations}
+
+\emph{Extensions:} For production clusters with strict GPU congestion or latency SLAs, add a virtual queue congestion toll $Q_m(t)$ via \textbf{Lyapunov Drift-Plus-Penalty} directly onto $p_m^{(t)}$. For safety-critical domains requiring hard error ceilings rather than dollar budgets, pair the two-head valuations with \textbf{Online Conformal Risk Control}.
+
+\subsection{Theoretical Properties: Welfare, Fairness, and Practical Caveats}
+
+By the \textbf{First Welfare Theorem}, competitive equilibria are Pareto efficient under standard economic assumptions. In our routing setting, this guarantee translates into two concrete operational properties:
+\begin{itemize}
+    \item \textbf{Cost--Accuracy Pareto Efficiency (Walrasian):} At market-clearing prices $p_m$, the router operates strictly on the expected cost--accuracy Pareto frontier. No profitable query swaps exist: it is impossible to increase total expected accuracy without increasing dollar spend, or to reduce spend without lowering expected accuracy. (Unlike Cournot competition, which suffers deadweight loss from strategic withholding, Walrasian pricing extracts $100\%$ of available surplus.)
+    \item \textbf{Cross-Domain Pareto Efficiency and Envy-Freeness (Fisher):} Across competing domains or tenants sharing fixed model capacities $s_m$, no reallocation of queries can improve one domain's expected accuracy without degrading another's. Every unit of capacity flows to the domain with the highest bang-per-buck valuation, achieving zero cross-domain waste alongside proportional fairness.
+\end{itemize}
+
+\textbf{Practical Boundary Conditions.} Three standard economic assumptions map directly to engineering constraints in live LLM serving:
+\begin{enumerate}
+    \item \textbf{Belief vs.\ Ground-Truth Efficiency:} Pareto optimality holds with respect to the router's \emph{estimated} valuations $(\hat{v}_m, \hat{k}_m)$. If the two-head estimator is miscalibrated or misses correlated errors, the router will be Pareto efficient on perceived gain while sitting below the true accuracy frontier---making soft-label calibration essential.
+    \item \textbf{Discrete Queries (Integrality Gap):} Individual queries are indivisible rather than infinitely divisible goods. While a small integrality gap exists on tiny batches, online dual ascent converges asymptotically to the exact Pareto frontier over large streams.
+    \item \textbf{No Externalities:} The theorem assumes routing query $x_t$ to model $m$ does not degrade utility for other queries. This holds cleanly for API dollar budgets, but breaks under shared GPU congestion where heavy traffic spikes tail latency---motivating the Lyapunov Drift-Plus-Penalty extension for latency-bound clusters.
+\end{enumerate}
+
+% =============================================================================
+\section{Online Streaming and Production Serving Protocol}
+\label{sec:streaming}
+% =============================================================================
+
+In live production, queries arrive sequentially $(x_1, x_2, \dots)$ without future lookahead. The router maintains only two lightweight artifacts in memory: the frozen offline CPU heads $(\hat{p}_D, \hat{u}_P, \hat{k}_m)$ and the vector of live clearing prices $p^{(t)}$ (plus per-tenant pacing multipliers $\beta_g^{(t)}$ under Fisher routing). Algorithm~\ref{alg:online_routing} summarizes the five-step per-query lifecycle.
+
+\begin{algorithm}[t]
+\caption{Online Label-Free Market Routing (Streaming Loop)}
+\label{alg:online_routing}
+\begin{algorithmic}[1]
+\Require Frozen CPU heads $(\hat{p}_D, \hat{u}_P, \hat{k}_m)$, target scalars $\alpha_m$, supplies $s_m$, price floors $p_{m,\min} \ge 0$, tenant USD budgets $B_g^{\mathrm{USD}}$ (or shares $w_g \in \Delta^G$), step sizes $(\eta_p, \eta_\beta, \eta_\mu)$, warm-started prices $p_m^{(0)}$, initial pacing $\beta_g^{(0)} \gets 1$ (and $\mu_g^{(0)} \gets 0$)
+\For{each arriving query $x_t$ from tenant $g_t$, $t = 1, 2, \dots$}
+    \State Run cheap model $C$ to obtain $\hat{y}_C(x_t)$ and post-answer features $\phi_t$
+    \State Compute $\hat{v}_{g_t m}(\phi_t) \gets \hat{p}_D(\phi_t) - \alpha_m \hat{u}_P(\phi_t)$ and $\hat{k}_m(\phi_t)$ for $m \in \{1, \dots, M\}$
+    \State \textbf{Decision (Unified QL-Fisher; reduces to Walrasian for $G = 1, \beta_1 \equiv 1$):}
+    \State \hspace{1.2em} $m^* \gets \arg\max_{m \in \{0, \dots, M\}} \Big(\beta_{g_t}^{(t)} \hat{v}_{g_t m}(\phi_t) - p_m^{(t)} \hat{k}_m(\phi_t)\Big)$
+    \State \textbf{Decision (Linear Fisher alternative):} $m^* \gets \arg\max_{m \in \{1, \dots, M\}} \dfrac{\hat{v}_{g_t m}(\phi_t)}{p_m^{(t)} \hat{k}_m(\phi_t)}$
+    \If{$m^* = 0$}
+        \State Return $\hat{y}_C(x_t)$; set realized cost $k_0(x_t) \gets 0$
+    \Else
+        \State Invoke model $m^*$ and return $\hat{y}_{m^*}(x_t)$; log realized token/USD cost $k_{m^*}(x_t)$
+    \EndIf
+    \For{each model $m \in \{1, \dots, M\}$}
+        \State $p_m^{(t+1)} \gets \max\!\Big(p_{m,\min},\; p_m^{(t)} + \eta_p \big(k_m(x_t)\I[m^* = m] - s_m\big)\Big)$
+    \EndFor
+    \For{each tenant $g \in \{1, \dots, G\}$} \Comment{QL-Fisher pacing update}
+        \State \textbf{Option A (Log-Space QL-EG):} $B_g^{\mathrm{mkt},(t)} \gets w_g \sum_{m=1}^M p_m^{(t)} s_m$;
+        \Statex \hspace{2.8em} $\beta_g^{(t+1)} \gets \mathrm{clip}_{[\beta_{\min}, 1]}\!\left(\beta_g^{(t)} \exp\!\Big(\eta_\beta \big(B_g^{\mathrm{mkt},(t)} - \beta_g^{(t)} \hat{v}_{g m^*}(\phi_t)\I[g_t = g]\big)\Big)\right)$
+        \State \textbf{Option B (USD Spend-Based):} $\mu_g^{(t+1)} \gets \max\!\Big(0,\; \mu_g^{(t)} + \eta_\mu \big(k_{m^*}(x_t)\I[g_t = g] - B_g^{\mathrm{USD}}\big)\Big)$;
+        \Statex \hspace{2.8em} $\beta_g^{(t+1)} \gets \dfrac{1}{1 + \mu_g^{(t+1)}}$
+    \EndFor
+\EndFor
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Production Serving Considerations}
+
+\begin{itemize}
+    \item \textbf{High Concurrency (Optimistic Settlement):} When query $x_{t+1}$ arrives before $x_t$ finishes generating, realized cost $k_{m^*}(x_t)$ is not yet available. Waiting for delayed completion under high concurrency ($L \gg 1$ in-flight queries) causes cold-start surge overshoot and bang-bang price oscillation. To prevent this, apply \emph{optimistic settlement}: update $p_m$ immediately upon dispatch using the predicted cost $\hat{k}_{m^*}(\phi_t)$, and apply an asynchronous residual correction $\eta_p \big(k_{m^*}(x_t) - \hat{k}_{m^*}(\phi_t)\big)$ upon completion (or batch updates over short $1\text{--}5\,\mathrm{s}$ windows).
+    \item \textbf{Warm-Starting and Non-Stationarity:} Initialize $p_m^{(0)}$ to the optimal offline clearing price from the validation split to eliminate cold-start burn-in. Use a small constant step size $\eta$ (or EMA-smoothed updates with CUSUM change-point resets) so prices remain plastic under abrupt traffic or difficulty shifts.
+    \item \textbf{Token-Level UX Streaming Trade-off:} Post-answer cascades cannot stream $C$'s tokens to the UI before deciding whether to escalate. For fast cheap models (1.7B--8B on short QA/math), buffering $C$'s response adds only a few hundred milliseconds before flushing $C$ or streaming $T$. For slow, multi-step agentic workloads, buffering is prohibitive; in that regime, swap post-answer features $\phi_t$ for prefill-only features (such as intermediate prefill activations) while retaining the exact same online Walrasian or Fisher pricing loop.
+\end{itemize}
+
+% =============================================================================
+\section{Experimental Design and Evaluation Metrics}
+\label{sec:experiments}
+% =============================================================================
+
+To validate these formulations without online ground-truth labels, replace static offline sorting with a \textbf{streaming simulation} over logged holdout sets: warm-start $p_m^{(0)}$ using the validation split, settle each query $x_t$ using its logged realized token cost $k_m(x_t)$, update $p_m^{(t+1)}$, and average results across $10\text{--}20$ random stream permutations.
+
+\subsection{Streaming Regimes and Baselines}
+
+\begin{itemize}
+    \item \textbf{Regime A (Stationary i.i.d.):} Shuffled single-benchmark streams (MMLU-Pro, MATH, MedQA, FinQA) to verify convergence to the offline hindsight oracle.
+    \item \textbf{Regime B (Abrupt Distribution Shift):} Concatenated multi-domain streams (e.g., MedQA $\to$ MATH $\to$ LiveCodeBench) without resetting $p_m^{(t)}$ to test online price adaptation and compare Walrasian, Linear Fisher, and Quasi-Linear Fisher fairness and budget savings.
+    \item \textbf{Regime C (Train-Test Difficulty Mismatch):} Train on CodeContests and stream LiveCodeBench to verify recovery from the baseline's saturation failure mode.
+    \item \textbf{Threshold Baselines (holding $\hat{v}_m$ fixed):} (1)~Static validation threshold (lower bound), (2)~Online market price (ours), and (3)~Offline hindsight optimal clearing price $p^*$ (upper bound).
+\end{itemize}
+
+\subsection{Comprehensive Metric Suite}
+
+Table~\ref{tab:metrics} summarizes the evaluation metrics spanning efficiency, risk, online adaptability, and multi-domain fairness.
+
+\begin{table}[t]
+\centering
+\small
+\renewcommand{\arraystretch}{1.35}
+\begin{tabularx}{\textwidth}{p{0.11\textwidth} p{0.22\textwidth} p{0.34\textwidth} Y}
+\toprule
+\textbf{Category} & \textbf{Metric} & \textbf{Formula / Definition} & \textbf{What It Measures} \\
+\midrule
+Efficiency &
+Cost-Normalized Lift ($\overline{\mathrm{lift}}_{\mathrm{cost}}$) &
+$\dfrac{1}{c_{\max}} \displaystyle\int_0^{c_{\max}} \big(\mathrm{Acc}(\pi, c) - \mathrm{Acc}_{\mathrm{rand}}(c)\big)\, dc$ &
+Accuracy lift per actual dollar spent (including resamples and token lengths) \\
+Efficiency &
+Oracle-Normalized Lift (NGR) &
+$\dfrac{\mathrm{Acc}(\pi, c) - \mathrm{Acc}_{\mathrm{rand}}(c)}{\mathrm{Acc}_{\mathrm{oracle}}(c) - \mathrm{Acc}_{\mathrm{rand}}(c)}$ &
+Scale-invariant $\%$ of theoretically achievable routing gain captured \\
+Efficiency &
+Cost Savings at Target Quality (CSTQ-$\delta$) &
+$1 - \dfrac{\min\{\mathrm{Cost}(\pi) : \mathrm{Acc}(\pi) \ge \mathrm{Acc}(T) - \delta\}}{\mathrm{Cost}(T)}$ &
+$\%$ of frontier API bill saved within $\delta$ accuracy points of $T$ \\
+Risk &
+Risk-Adjusted Lift \& RDR &
+Lift under $g_\gamma = \I[g = 1] - \gamma \I[g = -1]$; $\mathrm{RDR} = \dfrac{\mathrm{Repairs}}{\mathrm{Damages}}$ &
+Penalizes noisy escalations that damage correct cheap answers \\
+Online &
+Budget Drift \& Hindsight Regret &
+$\left|\dfrac{1}{N} \sum_{t=1}^N k_{m^*}(x_t) - B\right| / B$; $\mathrm{Acc}(p^*) - \mathrm{Acc}(p^{(t)})$ &
+Budget adherence and accuracy loss under live distribution shift \\
+Fairness &
+Worst-Domain Lift (MinLift) &
+$\min_g \mathrm{lift}_g$ &
+Direct diagnostic for domain starvation (Fisher vs.\ Walrasian) \\
+Fairness &
+NSW, Max Envy \& Jain's Index &
+$\prod_{g=1}^G u_g^{B_g}$; $\max_{g,h}\!\left(\frac{u_g(a_h)}{B_h} - \frac{u_g(a_g)}{B_g}\right)_+$; $\dfrac{(\sum_g r_g)^2}{G \sum_g r_g^2}$ &
+Cross-domain balance, envy-freeness, and spend-share equity \\
+Trade-off &
+Price of Fairness (PoF) &
+$\dfrac{\overline{\mathrm{lift}}_{\mathrm{cost}}(\text{Walrasian}) - \overline{\mathrm{lift}}_{\mathrm{cost}}(\text{Fisher})}{\overline{\mathrm{lift}}_{\mathrm{cost}}(\text{Walrasian})}$ &
+Exact $\%$ of global lift traded to eliminate domain starvation \\
+\bottomrule
+\end{tabularx}
+\caption{Evaluation metrics spanning efficiency, risk, online adaptability, and multi-domain fairness.}
+\label{tab:metrics}
+\end{table}
+
+% =============================================================================
+\section{Positioning Against Industry Routers: Baseten Router}
+\label{sec:baseten}
+% =============================================================================
+
+Recent production systems such as the \emph{Baseten Router} (a Pareto-optimal pre-generation router for coding tasks between Opus~5.5 and GLM-5.3 Flash) provide direct empirical validation of our formulation. Baseten selects models via
+\begin{equation}
+    m^*(x) = \arg\max_m \Big(\hat{p}_m(x) - \lambda\, \hat{c}_m(x)\Big),
+    \label{eq:baseten}
+\end{equation}
+which is a static-$\lambda$ special case of our Walrasian net-surplus rule $\big(\hat{v}_m - p_m^{(t)} \hat{k}_m\big)$.
+
+\textbf{Empirical Validations and Differentiators.} Baseten's findings corroborate three core design choices in our framework: (1)~single-run coding verifiers exhibit a signal-to-noise ratio of only $0.27$, requiring multi-sample averaging to reach $\mathrm{SNR} = 1.51$---directly motivating our $K$-sample soft-label targets $d(x)$ and $u_P(x)$; (2)~predicted per-query cost alone drives a major portion of routing gains over random selection; and (3)~reporting $72\%$ cost savings within $0.8$ percentage points of Opus~5.5 confirms CSTQ-$\delta$ as the practical production benchmark. Our formulation advances beyond Baseten by removing target-coupled supervised retraining (swapping frontier models via a single scalar $\alpha_m$) and replacing a static trade-off weight $\lambda$ with online price discovery $p_m^{(t)}$ and multi-tenant Fisher fairness.
+
+\begin{table}[t]
+\centering
+\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\textwidth}{>{\bfseries}p{0.20\textwidth} Y Y Y}
+\toprule
+Dimension & \textbf{Routing Without Labels} & \textbf{Baseten Router} & \textbf{Our Formulation} \\
+\midrule
+Routing Stage &
+Cascade (post-answer) &
+Pre-generation (prompt-only) &
+Cascade (or prefill-only for slow agents) \\
+Training Signal &
+Label-free (binary disagreement) &
+Supervised (coding verifiers) &
+Label-free (soft disagreement \& uncertainty) \\
+Frontier Training Calls &
+Zero (open proxy teacher) &
+Required (Opus~5.5 + GLM traces) &
+Zero (open proxy ensemble) \\
+Cost Modeling &
+Uniform (query fraction $q$) &
+Per-query predicted USD $\hat{c}_m(x)$ &
+Per-query predicted cost $\hat{k}_m(\phi)$ \\
+Threshold / Price &
+Static offline $\mathrm{top}_q$ &
+Static user-configured $\lambda$ &
+Online clearing price $p_m^{(t)}$ (Walrasian / QL-Fisher) \\
+\bottomrule
+\end{tabularx}
+\caption{Comparison of \emph{Routing Without Labels}, the Baseten Router, and our label-free online market formulation.}
+\label{tab:router_comparison}
+\end{table}
+
+% =============================================================================
+\section{Welfare Analysis: Selecting the Right Objective for LLM Routing}
+\label{sec:welfare}
+% =============================================================================
+
+Choosing the appropriate market mechanism for online LLM routing reduces to selecting the right \emph{social welfare objective} for the underlying economic regime. While Utilitarian Welfare (Solution~A) maximizes aggregate accuracy and standard Nash Social Welfare (Solution~B) enforces cross-domain fairness, neither alone is ideal for pay-per-token multi-tenant API gateways. \textbf{Quasi-Linear Nash Social Welfare} (Solution~C) provides the strongest general formulation by unifying efficiency, fairness, and real-dollar cost savings.
+
+\subsection{Why Standard Nash Social Welfare Induces Budget Dumping}
+
+In a standard Linear Fisher market (Solution~B), each domain $g \in \{1, \dots, G\}$ maximizes linear utility $u_g = \sum_{m=1}^M \hat{v}_{gm} a_{gm}$ within the Eisenberg--Gale Nash Social Welfare objective:
+\begin{equation}
+    \max_{a \ge 0} \; \sum_{g=1}^G B_g \log\!\left(\sum_{m=1}^M \hat{v}_{gm} a_{gm}\right)
+    \quad \text{s.t.} \quad
+    \sum_{g=1}^G \hat{k}_m a_{gm} \le s_m \quad \forall m.
+    \label{eq:nsw_dumping}
+\end{equation}
+Crucially, the unspent budget $\big(B_g - \sum_m p_m \hat{k}_m a_{gm}\big)$ does not appear in $u_g$. Money is treated as ``play money'' with zero intrinsic value outside the market, which causes three operational consequences:
+\begin{itemize}
+    \item \textbf{Always-binding budgets:} Because $\log(u_g)$ is strictly increasing, spending an additional dollar on \emph{any} query with $\hat{v}_{gm} > 0$---even a negligible expected gain such as $\hat{v}_{gm} = 0.005$---strictly improves the objective. Consequently, the budget constraint is always tight at equilibrium.
+    \item \textbf{Unbounded pacing multipliers:} In the dual view, Linear Fisher places no upper bound on a domain's pacing multiplier $\beta_g$. Whenever domain $g$ underspends $B_g$, $\beta_g$ inflates arbitrarily until the domain is willing to pay any clearing price to exhaust $100\%$ of its budget.
+    \item \textbf{Sunk-cost GPUs vs.\ pay-per-token APIs:} During stretches of easy traffic where the cheap model $C$ is already highly accurate, the bang-per-buck rule $\arg\max_m \frac{\hat{v}_{gm}}{p_m \hat{k}_m}$ has no reservation price (no ``walk-away'' threshold). While exhausting $100\%$ of capacity is rational on fixed, sunk-cost GPU clusters whose idle compute expires anyway, it causes \emph{budget dumping} on pay-per-token APIs---burning real dollars for marginal accuracy gains.
+\end{itemize}
+
+\subsection{Resolving the Trade-Off via Quasi-Linear Welfare}
+
+Quasi-Linear Nash Social Welfare (Solution~C) eliminates budget dumping by introducing an explicit outside option ($m = 0$: keeping $C$'s answer and retaining unspent dollars) paired with a positive API reservation floor $p_{m,\min} = \lambda_{\mathrm{API}} > 0$. Each tenant maximizes net surplus $\sum_{m=1}^M (\hat{v}_{gm} - p_m \hat{k}_m) a_{gm}$ subject to its dollar budget $B_g^{\mathrm{USD}}$, which imposes a hard upper bound $\beta_g \in (0, 1]$ in the dual:
+\begin{itemize}
+    \item \textbf{Under heavy load (tight budget):} When traffic is difficult and tenant $g$ would otherwise overspend $B_g^{\mathrm{USD}}$, $\beta_g$ drops below $1$, shading bids downward so only the highest-gain-per-dollar queries escalate while preserving cross-domain fairness and envy-freeness.
+    \item \textbf{Under easy traffic (slack budget):} When tenant $g$ underspends $B_g^{\mathrm{USD}}$, $\beta_g$ clips at $1$ rather than diverging, and $p_m^{(t)} \ge p_{m,\min} = \lambda_{\mathrm{API}}$ prevents global price collapse when aggregate spend falls below $s_m$. The router escalates strictly when $\hat{v}_{gm} \ge p_m^{(t)} \hat{k}_m$ and saves the remaining API budget.
+    \item \textbf{Exact unification:} Setting $G = 1$ (with $\beta_1 \equiv 1$) collapses Quasi-Linear Nash Social Welfare identically into the utilitarian Walrasian formulation (Solution~A).
+\end{itemize}
+
+\begin{table}[t]
+\centering
+\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\textwidth}{p{0.23\textwidth} p{0.23\textwidth} p{0.20\textwidth} Y}
+\toprule
+\textbf{Deployment Regime} & \textbf{Best Welfare Objective} & \textbf{Mechanism} & \textbf{Primary Trade-off} \\
+\midrule
+Multi-tenant API gateway (pay-per-token) &
+Quasi-Linear Nash Social Welfare &
+Online QL-Fisher (Sol.~C, $p_{m,\min} > 0$) &
+Slight state overhead ($G$ pacing multipliers $\beta_g$ + $M$ prices $p_m$). \\
+Single-tenant cascade (max aggregate accuracy) &
+Utilitarian Welfare &
+Online Walrasian (Sol.~A) &
+Starves low-lift domains if shared across heterogeneous workloads. \\
+Fixed sunk-cost GPU cluster (expiring capacity) &
+Standard Nash Social Welfare &
+Online Linear Fisher (Sol.~B, $p_{m,\min} = 0$) &
+``Use-it-or-lose-it'' pacing wastes API dollars on easy traffic. \\
+High-congestion / latency-SLA clusters &
+Congestion-Penalized Utilitarian &
+Walrasian + Lyapunov ($Q_m(t)$) &
+Trades peak token throughput for strict tail-latency guarantees. \\
+\bottomrule
+\end{tabularx}
+\caption{Mapping LLM routing deployment regimes to their optimal social welfare objectives.}
+\label{tab:regime_mapping}
+\end{table}
+
+\textbf{Perceived vs.\ True Welfare.} Because the router operates without online ground-truth labels, welfare guarantees (including First Welfare Theorem Pareto optimality) hold strictly with respect to \emph{estimated} valuations $(\hat{v}_m, \hat{k}_m)$. If the two-head estimator suffers from miscalibration or correlated blind spots, the market will sit on the \emph{perceived} Pareto frontier rather than the true accuracy frontier---making the cardinal calibration layer in Section~\ref{sec:calibration} essential to realizing true welfare gains.
+
+% =============================================================================
+\section{Comparison with Contextual and Knapsack Multi-Armed Bandits}
+\label{sec:bandits}
+% =============================================================================
+
+Online LLM routing is frequently framed as a Contextual Multi-Armed Bandit (CMAB) or a \textbf{Contextual Bandit with Knapsacks (CBwK)} problem, where each candidate model $m \in \{0, \dots, M\}$ is an arm with unknown context-dependent reward and cost functions. Mathematically, primal-dual CBwK algorithms couple two online loops: (i)~optimistic reward-and-cost exploration (e.g., LinUCB or Thompson Sampling over $d$-dimensional arm parameters $\theta_m$) and (ii)~projected dual ascent on budget shadow prices $p_m^{(t)}$.
+
+Viewed through this lens, Solution~A (Online Walrasian) is the \textbf{zero-exploration, label-free limit of CBwK}: noisy online reward exploration is replaced by offline cardinally calibrated soft-teacher heads $(\hat{p}_D, \hat{u}_P, \hat{k}_m)$, leaving only the low-dimensional dual price controller online, while Solution~C generalizes that controller from utilitarian knapsack pricing to multi-tenant Quasi-Linear Fisher equilibrium. Table~\ref{tab:bandit_comparison} summarizes the structural trade-offs.
+
+\begin{table}[t]
+\centering
+\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\textwidth}{>{\bfseries}p{0.22\textwidth} Y Y}
+\toprule
+Dimension & \textbf{Contextual / Knapsack Bandits (LinUCB, TS, CBwK)} & \textbf{Label-Free Online Market Routing (Ours)} \\
+\midrule
+Online Feedback Required &
+Requires online reward $r_t$ (correctness label) after each routed query to update arm posteriors &
+Zero online accuracy labels; online loop observes only realized token/USD cost $k_{m^*}(x_t)$ \\
+Exploration Tax &
+Incurs $\tilde{O}(d\sqrt{MT})$ exploration regret, deliberately routing easy queries to expensive models and hard queries to weak ones &
+Zero online exploration; purely exploits calibrated $(\hat{p}_D, \hat{u}_P, \hat{k}_m)$ while adapting clearing prices $p_m^{(t)}$ \\
+Adding / Swapping a Target Model &
+Cold-start re-exploration required to learn a new $d$-dimensional parameter vector $\theta_{m_{\mathrm{new}}}$ &
+Zero retraining and zero exploration: set scalar $\alpha_m \approx \gamma e_m / e_P$ and warm-start $p_m^{(0)}$ \\
+Adaptation Speed to Traffic Shift &
+Slow ($\tilde{O}(d\sqrt{T})$ samples to re-estimate high-dimensional reward weights under non-stationarity) &
+Fast (tens of queries): updates only $M$ scalar prices $p_m^{(t)}$ and $G$ scalar multipliers $\beta_g^{(t)}$ \\
+Budget \& Variable Token Costs &
+Standard CMAB ignores budgets; CBwK uses the same Lagrangian dual price update as Walrasian &
+Native per-query cost prediction $\hat{k}_m(\phi)$ paired with online clearing prices $p_m^{(t)}$ \\
+Multi-Tenant Fairness &
+Utilitarian by default (starves low-lift tenants); fair bandits require online per-tenant reward labels &
+Native QL-Fisher (Sol.~C): enforces fairness and prevents budget dumping using realized spend alone \\
+Model-Specific Specialization &
+Strong (learns distinct $\theta_m(\phi)$ surfaces per arm across heterogeneous domains) &
+Vertical quality ordering via scalar $\alpha_m$ (unless extended to per-domain scalars $\alpha_{gm}$) \\
+\bottomrule
+\end{tabularx}
+\caption{Structural comparison between Contextual / Knapsack Bandits and Label-Free Online Market Routing.}
+\label{tab:bandit_comparison}
+\end{table}
+
+\subsection{Why Label-Free Market Routing Dominates in Open-Ended Serving}
+
+\begin{itemize}
+    \item \textbf{Unobservability of online ground-truth rewards:} In production QA, mathematical reasoning, medical/financial analysis, and enterprise chat, ground-truth correctness $r_t$ is never observed at serving time. A bandit must either stall without feedback, invoke an online frontier LLM-as-a-judge (erasing the cascade's cost and latency savings), or train on a cheap online verifier (collapsing into shared blind spots). Moving valuation estimation offline onto a run-once $K$-sample open ensemble eliminates online reward feedback entirely.
+    \item \textbf{Decoupling feature learning from online control:} Coupling $d$-dimensional reward learning with budget control forces CBwK to pay cold-start exploration regret whenever a model pool changes and slows recovery under abrupt traffic shifts. Freezing $(\hat{p}_D, \hat{u}_P, \hat{k}_m)$ offline reduces online adaptation to tracking $M + G$ scalars, converging within dozens of queries with zero exploratory routing mistakes.
+    \item \textbf{Fairness without online utility feedback:} Nash-welfare and fair bandit algorithms must observe realized per-tenant rewards to estimate cumulative tenant utilities $u_g$. Under QL-Fisher Option~B~\eqref{eq:ql_pacing_b}, proportional fairness and anti-dumping budget protection require only realized dollar spend $k_{m^*}(x_t) - B_g^{\mathrm{USD}}$.
+\end{itemize}
+
+\subsection{Verifiable-Reward Regimes and Bandit--Market Hybrids}
+
+Contextual bandits hold a genuine advantage when \textbf{free, objective correctness feedback arrives immediately online}---such as code generation with unit-test or compiler execution, SQL/tool calls with deterministic schema validation, or IDE completions with immediate user accept/reject signals---and when candidate models exhibit \emph{horizontal specialization} (e.g., one mid-tier model excels at SQL while another excels at Rust) that a single global scalar $\alpha_m$ cannot capture. Moreover, online ground-truth feedback corrects any residual gap between perceived and true welfare under severe domain shift.
+
+When partial or delayed verifiable feedback is available on a subset of traffic (e.g., unit tests executed on $p_{\mathrm{fb}} = 10\%$ of coding queries), both paradigms combine cleanly into an $O(1)$-per-query \textbf{Bandit--Market Hybrid} that keeps the QL-Fisher dual price and pacing loop~\eqref{eq:ql_price_update}--\eqref{eq:ql_pacing_b} completely untouched:
+\begin{enumerate}
+    \item \textbf{Scalar Conjugate Prior:} For each domain--model pair $(g, m)$, maintain a 1D Gaussian posterior $\alpha_{gm} \sim \mathcal{N}\!\big(\mu_{gm}^{(t)}, (\tau_{gm}^{(t)})^{-1}\big)$ warm-started at the label-free prior $\mu_{gm}^{(0)} = \gamma e_m / e_P$ with precision $\tau_{gm}^{(0)} = 1 / \sigma_0^2$.
+    \item \textbf{Thompson-Sampled Market Bid:} Upon arrival of query $x_t$ from domain $g_t$, sample $\tilde{\alpha}_{g_t m}^{(t)} \sim \mathcal{N}\!\big(\mu_{g_t m}^{(t)}, (\tau_{g_t m}^{(t)})^{-1}\big)$ (clipped to $[0, \alpha_{\max}]$), form the valuation
+    \begin{equation}
+        \hat{v}_{g_t m}^{(t)}(\phi_t) = \hat{p}_D(\phi_t) - \tilde{\alpha}_{g_t m}^{(t)}\, \hat{u}_P(\phi_t),
+        \label{eq:bandit_hybrid}
+    \end{equation}
+    and execute the standard QL-Fisher routing decision~\eqref{eq:ql_rule} and dual price/pacing updates~\eqref{eq:ql_price_update}--\eqref{eq:ql_pacing_b}.
+    \item \textbf{Sparse Online Posterior Update:} Only when query $x_t$ is escalated ($m^* > 0$) \emph{and} belongs to the verified subset (observing realized accuracy gain $g_t = s(x_t) - c(x_t) \in \{-1, 0, +1\}$), form the residual target $y_t = \hat{p}_D(\phi_t) - g_t \approx \alpha_{g_t m^*} \hat{u}_P(\phi_t) + \varepsilon_t$ (with observation variance $\sigma_{\mathrm{obs}}^2$) and apply the exact 1D Bayesian conjugate update in $O(1)$ time:
+    \begin{equation}
+        \tau_{g_t m^*}^{(t+1)} = \tau_{g_t m^*}^{(t)} + \frac{\hat{u}_P(\phi_t)^2}{\sigma_{\mathrm{obs}}^2},
+        \qquad
+        \mu_{g_t m^*}^{(t+1)} = \frac{\tau_{g_t m^*}^{(t)}\, \mu_{g_t m^*}^{(t)} + \hat{u}_P(\phi_t)\, y_t / \sigma_{\mathrm{obs}}^2}{\tau_{g_t m^*}^{(t+1)}}.
+        \label{eq:bandit_hybrid_update}
+    \end{equation}
+\end{enumerate}
+Because each $(g, m)$ posterior tracks a \textbf{single scalar} rather than a $d$-dimensional weight vector, just $30\text{--}40$ verified escalations (e.g., $10\%$ verification across $1{,}000$ queries) suffice to converge. Offline streaming evaluations confirm three properties: (i)~warm-starting at $\alpha_0 = 0.20$ eliminates day-one cold-start exploration regret relative to a $d$-dimensional \texttt{LinUCB-BwK} baseline ($+4.5$ accuracy points on the first $200$ queries); (ii)~even under severe initial miscalibration ($\alpha_0 = 2.4$), $10\%$ verification pulls $\mu_{gm}^{(t)}$ to $0.36$ and recovers $+4.3$ accuracy points over a frozen market; and (iii)~starting from symmetric uninformative priors ($\alpha_{gm}^{(0)} = 0.80$), the hybrid learns horizontal domain specialists across math and coding streams ($94.9\%$ specialist routing accuracy, $+11.1$ accuracy points at identical spend).
+
+\end{document}
