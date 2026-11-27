@@ -66,6 +66,48 @@ def find_optimal_price_for_budget(
     return max(0.0, p_star)
 
 
+def run_random_routing(
+    stream: List[QueryRecord],
+    realized_costs: List[float],
+    target_corrects: List[int],
+    target_budget: float,
+    q_init: float,
+    eta: float = 0.05,
+    online: bool = True,
+    seed: int = 42,
+) -> List[StepOutcome]:
+    """
+    Unbiased Random Routing baseline:
+    Draws u_t ~ Uniform(0, 1) independently of query features and cost, and escalates iff u_t < q_t.
+    - online=False: static i.i.d. Bernoulli(q_init) escalation.
+    - online=True: adapts escalation probability q_t in [0, 1] online via projected dual ascent
+      on excess spend (spend - target_budget) without any feature or cost weighting.
+    """
+    import random as _random
+    rng = _random.Random(seed)
+    p = max(0.0, min(1.0, 1.0 - q_init))
+    outcomes: List[StepOutcome] = []
+    for rec, kc_real, t_corr in zip(stream, realized_costs, target_corrects):
+        q_t = max(0.0, min(1.0, 1.0 - p))
+        if rng.random() < q_t:
+            spend = kc_real
+            corr = t_corr
+            act = "escalate"
+        else:
+            spend = 0.0
+            corr = rec.c_correct
+            act = "keep"
+
+        outcomes.append(StepOutcome(
+            qid=rec.qid, domain=rec.domain, action=act,
+            correct=corr, c_correct=rec.c_correct,
+            realized_cost=spend, price=p,
+        ))
+        if online:
+            p = max(0.0, min(1.0, p + eta * (spend - target_budget)))
+    return outcomes
+
+
 def run_static_threshold(
     stream: List[QueryRecord],
     valuations: List[float],

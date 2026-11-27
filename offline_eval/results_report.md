@@ -15,34 +15,42 @@ Trained ONCE on unlabeled teacher targets; swapped between Mid-Tier (`alpha=1.0`
 
 | Domain | Target | Estimator | lift_cost | NGR | CSTQ-2% | Acc@40%B | RDR@40%B |
 |---|---|---|---:|---:|---:|---:|---:|
+| MMLU-Pro | mid | Random (Simulated) | 0.0008 | 0.005 | 0.118 | 0.604 | 3.07 |
 | MMLU-Pro | mid | Confidence | 0.0225 | 0.152 | 0.205 | 0.639 | 2.89 |
 | MMLU-Pro | mid | Binary Disagreement | 0.0304 | 0.205 | 0.307 | 0.646 | 2.88 |
 | MMLU-Pro | mid | Two-Head Soft (Temp) | 0.0323 | 0.219 | 0.316 | 0.649 | 2.86 |
 | MMLU-Pro | mid | Two-Head Soft (Iso) | 0.0319 | 0.217 | 0.293 | 0.650 | 2.88 |
+| MMLU-Pro | front | Random (Simulated) | 0.0005 | 0.003 | 0.051 | 0.693 | 37.28 |
 | MMLU-Pro | front | Confidence | 0.0614 | 0.408 | 0.102 | 0.787 | 28.66 |
 | MMLU-Pro | front | Binary Disagreement | 0.0687 | 0.456 | 0.118 | 0.797 | 33.53 |
 | MMLU-Pro | front | Two-Head Soft (Temp) | 0.0686 | 0.456 | 0.121 | 0.797 | 29.45 |
 | MMLU-Pro | front | Two-Head Soft (Iso) | 0.0679 | 0.451 | 0.119 | 0.795 | 28.96 |
+| MATH | mid | Random (Simulated) | -0.0004 | -0.003 | 0.093 | 0.508 | 3.66 |
 | MATH | mid | Confidence | 0.0324 | 0.213 | 0.197 | 0.553 | 3.42 |
 | MATH | mid | Binary Disagreement | 0.0386 | 0.252 | 0.238 | 0.562 | 3.48 |
 | MATH | mid | Two-Head Soft (Temp) | 0.0432 | 0.283 | 0.276 | 0.571 | 3.55 |
 | MATH | mid | Two-Head Soft (Iso) | 0.0420 | 0.276 | 0.259 | 0.571 | 3.58 |
+| MATH | front | Random (Simulated) | 0.0004 | 0.002 | 0.041 | 0.619 | 59.80 |
 | MATH | front | Confidence | 0.0782 | 0.463 | 0.078 | 0.736 | 42.92 |
 | MATH | front | Binary Disagreement | 0.0847 | 0.500 | 0.087 | 0.744 | 43.66 |
 | MATH | front | Two-Head Soft (Temp) | 0.0856 | 0.505 | 0.088 | 0.749 | 45.31 |
 | MATH | front | Two-Head Soft (Iso) | 0.0856 | 0.506 | 0.090 | 0.746 | 44.77 |
+| MedQA | mid | Random (Simulated) | 0.0009 | 0.007 | 0.238 | 0.767 | 1.98 |
 | MedQA | mid | Confidence | 0.0086 | 0.071 | 0.392 | 0.778 | 1.77 |
 | MedQA | mid | Binary Disagreement | 0.0104 | 0.088 | 0.405 | 0.779 | 1.74 |
 | MedQA | mid | Two-Head Soft (Temp) | 0.0119 | 0.101 | 0.402 | 0.783 | 1.82 |
 | MedQA | mid | Two-Head Soft (Iso) | 0.0128 | 0.110 | 0.439 | 0.783 | 1.85 |
+| MedQA | front | Random (Simulated) | -0.0000 | 0.000 | 0.094 | 0.816 | 10.41 |
 | MedQA | front | Confidence | 0.0301 | 0.293 | 0.191 | 0.861 | 10.55 |
 | MedQA | front | Binary Disagreement | 0.0344 | 0.334 | 0.235 | 0.869 | 11.16 |
 | MedQA | front | Two-Head Soft (Temp) | 0.0345 | 0.335 | 0.232 | 0.868 | 11.64 |
 | MedQA | front | Two-Head Soft (Iso) | 0.0350 | 0.339 | 0.226 | 0.868 | 11.34 |
+| FinQA | mid | Random (Simulated) | 0.0017 | 0.011 | 0.140 | 0.666 | 2.84 |
 | FinQA | mid | Confidence | 0.0175 | 0.124 | 0.209 | 0.688 | 2.52 |
 | FinQA | mid | Binary Disagreement | 0.0221 | 0.156 | 0.249 | 0.695 | 2.56 |
 | FinQA | mid | Two-Head Soft (Temp) | 0.0240 | 0.170 | 0.279 | 0.695 | 2.54 |
 | FinQA | mid | Two-Head Soft (Iso) | 0.0226 | 0.160 | 0.282 | 0.691 | 2.43 |
+| FinQA | front | Random (Simulated) | 0.0022 | 0.016 | 0.062 | 0.737 | 17.44 |
 | FinQA | front | Confidence | 0.0474 | 0.347 | 0.119 | 0.803 | 16.61 |
 | FinQA | front | Binary Disagreement | 0.0531 | 0.389 | 0.149 | 0.814 | 18.59 |
 | FinQA | front | Two-Head Soft (Temp) | 0.0542 | 0.396 | 0.153 | 0.817 | 18.40 |
@@ -110,9 +118,11 @@ CodeContests Train Saturation: Binary D = 80.3%, Soft d = 90.9%, Teacher u_P = 5
 
 | Target | Estimator | lift_cost | NGR | CSTQ-2% | Acc@40%B |
 |---|---|---:|---:|---:|---:|
+| mid | Random (Simulated) | 0.0013 | 0.008 | 0.078 | 0.426 |
 | mid | Confidence | 0.0345 | 0.218 | 0.117 | 0.481 |
 | mid | Binary Disagreement (Same-Family) | 0.0380 | 0.243 | 0.124 | 0.484 |
 | mid | Two-Head Soft (Cross-Family) | 0.0512 | 0.323 | 0.236 | 0.504 |
+| front | Random (Simulated) | -0.0003 | -0.002 | 0.036 | 0.539 |
 | front | Confidence | 0.0810 | 0.470 | 0.065 | 0.663 |
 | front | Binary Disagreement (Same-Family) | 0.0808 | 0.471 | 0.062 | 0.664 |
 | front | Two-Head Soft (Cross-Family) | 0.0823 | 0.475 | 0.065 | 0.663 |
@@ -222,10 +232,10 @@ Inspecting the six generated Pareto-optimal frontier figures in `offline_eval/pl
    - Across the entire interior budget range (`$0.15–$0.70/query` on `MATH`), **Two-Head + Walrasian** sits strictly above both `Binary Disagreement` and `Confidence` (~15–20% lower spend at matched accuracy), because Head 2 (`u_hat_P`) suppresses escalations on impossible queries where the mid-tier target also fails.
 2. **Strict Cost & Mid-to-High Latency Dominance of Adaptive VoI (`plots/pareto_3_adaptive_voi.svg`):**
    - *Panel (a) Cost:* `Uniform +1 Extra` drops *below* `Direct Cascade` at low/medium budgets (`$0.10–$0.45`) because universal resampling starves frontier escalations; **Adaptive VoI (`SC-1`)** sits strictly above both curves across the entire budget range.
-   - *Panel (b) Latency:* Saves `50–80 ms` at every accuracy level vs. `Uniform +1` and beats `Direct Cascade` across all accuracy targets above `0.72`.
+   - *Panel (b) Latency:* Saves `50–80 ms` at every accuracy level vs. `Uniform +1`. Adaptive resampling reduces modeled latency at some higher-accuracy targets, including 0.80.
 3. **Zero-Loss Fairness Knee & Anti-Dumping Savings (`plots/pareto_4_fairness_welfare.svg`):**
    - *Panel (a):* Moving from `Walrasian` to the `Fisher Knee` shifts horizontally right (`MinLift`: `0.132 -> 0.150`) with near-zero vertical drop in global lift (`PoF` ~0–1%).
-   - *Panel (b):* As per-tenant budget caps grow (`$0.20 -> $0.70`), `Linear Fisher (Sol. B)` marches right to `$0.68/query` (dumping 100% of budget on an already `94%`-accurate easy tenant), while **QL-Fisher (Sol. C)** stays pinned on the left (`$0.12–$0.21/query`), saving **60–70% of real API dollars**.
+   - *Panel (b):* As per-tenant budget caps grow (`$0.20 -> $0.70`), `Linear Fisher (Sol. B)` marches right to `$0.68/query` (dumping 100% of budget on an already `94%`-accurate easy tenant), while **QL-Fisher (Sol. C)** stays pinned on the left (`$0.12–$0.21/query`), saving **60–70% of simulated API spend**.
 4. **Strict Risk–Accuracy Dominance Over Single-Head Routers (`plots/pareto_5_risk_accuracy.svg`):**
    - `Binary Disagreement` (`6.3%` damaged correct answers, `0.629` acc) and `Confidence` (`5.5%` damage, `0.627` acc) are stuck at single operating points because they lack a target-uncertainty head. Sweeping `gamma in [1.5, 3.0]` places **Two-Head + Market** strictly up-and-left of `Binary Disagreement` (higher accuracy `0.644` *and* fewer broken answers) and reaches low-damage safety regimes (`4.8%` at `gamma = 3.0`) inaccessible to single-head baselines.
 5. **Bandit Cold-Start Dominance & `5–10%` Verification Knee (`plots/pareto_6_bandit_hybrid.svg`):**

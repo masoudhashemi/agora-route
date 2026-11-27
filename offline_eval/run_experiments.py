@@ -33,6 +33,7 @@ from estimators import (
 )
 from markets import (
     find_optimal_price_for_budget,
+    run_random_routing,
     run_static_threshold,
     run_online_walrasian,
     run_online_walrasian_adaptive,
@@ -121,6 +122,60 @@ def eval_estimator_curve(
     return curve_m
 
 
+def eval_random_curve(
+    val: List[QueryRecord],
+    test: List[QueryRecord],
+    target: str,
+    online: bool = True,
+    eta: float = 0.05,
+    budget_fracs: List[float] = None,
+    n_seeds: int = 10,
+) -> Dict[str, float]:
+    if budget_fracs is None:
+        budget_fracs = [0.10, 0.20, 0.30, 0.40, 0.50, 0.65, 0.80]
+
+    if target == "mid":
+        val_real_c = [r.cost_t_mid for r in val]
+        test_real_c = [r.cost_t_mid for r in test]
+        test_t_corr = [r.t_mid_correct for r in test]
+    else:
+        val_real_c = [r.cost_t_front for r in val]
+        test_real_c = [r.cost_t_front for r in test]
+        test_t_corr = [r.t_front_correct for r in test]
+
+    mean_val_cost = sum(val_real_c) / len(val_real_c)
+    mean_cost = sum(test_real_c) / len(test_real_c)
+    curve_pts: List[Tuple[float, float]] = []
+    mid_acc, mid_rdr, mid_drift = [], [], []
+
+    for frac in budget_fracs:
+        B = frac * mean_cost
+        q0 = min(1.0, max(0.0, B / max(mean_val_cost, 1e-9)))
+        costs_s, accs_s = [], []
+        for s_i in range(n_seeds):
+            outcomes = run_random_routing(
+                test, test_real_c, test_t_corr,
+                target_budget=B, q_init=q0, eta=eta, online=online,
+                seed=7000 + s_i,
+            )
+            s = summarize_outcomes(outcomes, target_budget=B)
+            costs_s.append(s["avg_cost"])
+            accs_s.append(s["acc"])
+            if abs(frac - 0.40) < 1e-6:
+                mid_acc.append(s["acc"])
+                mid_rdr.append(s["rdr"])
+                mid_drift.append(s["budget_drift"])
+        curve_pts.append((statistics.mean(costs_s), statistics.mean(accs_s)))
+
+    acc_t = sum(test_t_corr) / len(test_t_corr)
+    curve_pts.append((mean_cost, acc_t))
+    curve_m = compute_cost_curve_metrics(test, test_t_corr, test_real_c, curve_pts, delta=0.02)
+    curve_m["acc_at_40"] = statistics.mean(mid_acc) if mid_acc else 0.0
+    curve_m["rdr_at_40"] = statistics.mean(mid_rdr) if mid_rdr else 0.0
+    curve_m["drift_at_40"] = statistics.mean(mid_drift) if mid_drift else 0.0
+    return curve_m
+
+
 def run_all() -> None:
     lines: List[str] = []
     checks: List[Tuple[str, bool, str]] = []
@@ -180,6 +235,12 @@ def run_all() -> None:
             ece_u_list.append(compute_ece(up_te, [r.u_teacher_cross for r in te]))
 
             for target, alpha in [("mid", 1.0), ("front", 0.2)]:
+                m_rand = eval_random_curve(va, te, target=target)
+                bucket_r = agg.setdefault((target, "Random (Simulated)"), {
+                    "lift_cost": [], "mean_ngr": [], "cstq_delta": [], "acc_at_40": [], "rdr_at_40": []
+                })
+                for k in bucket_r:
+                    bucket_r[k].append(m_rand[k])
                 for name, est, a in [
                     ("Confidence", est_conf, 0.0),
                     ("Binary Disagreement", est_bin, 0.0),
@@ -194,7 +255,7 @@ def run_all() -> None:
                         bucket[k].append(m[k])
 
         for target in ["mid", "front"]:
-            for name in ["Confidence", "Binary Disagreement", "Two-Head Soft (Temp)", "Two-Head Soft (Iso)"]:
+            for name in ["Random (Simulated)", "Confidence", "Binary Disagreement", "Two-Head Soft (Temp)", "Two-Head Soft (Iso)"]:
                 b = agg[(target, name)]
                 lc = statistics.mean(b["lift_cost"])
                 ngr = statistics.mean(b["mean_ngr"])
@@ -615,6 +676,12 @@ def run_all() -> None:
     log("|---|---|---:|---:|---:|---:|")
     regc_results = {}
     for target, alpha in [("mid", 1.0), ("front", 0.2)]:
+        m_rand_c = eval_random_curve(cc_va, lcb_te, target=target)
+        regc_results[(target, "Random (Simulated)")] = m_rand_c
+        log(
+            f"| {target} | Random (Simulated) | {m_rand_c['lift_cost']:.4f} | {m_rand_c['mean_ngr']:.3f} | "
+            f"{m_rand_c['cstq_delta']:.3f} | {m_rand_c['acc_at_40']:.3f} |"
+        )
         for name, est, a in [
             ("Confidence", est_c_conf, 0.0),
             ("Binary Disagreement (Same-Family)", est_c_bin, 0.0),
@@ -1115,10 +1182,10 @@ def run_all() -> None:
     log("   - Across the entire interior budget range (`$0.15–$0.70/query` on `MATH`), **Two-Head + Walrasian** sits strictly above both `Binary Disagreement` and `Confidence` (~15–20% lower spend at matched accuracy), because Head 2 (`u_hat_P`) suppresses escalations on impossible queries where the mid-tier target also fails.")
     log("2. **Strict Cost & Mid-to-High Latency Dominance of Adaptive VoI (`plots/pareto_3_adaptive_voi.svg`):**")
     log("   - *Panel (a) Cost:* `Uniform +1 Extra` drops *below* `Direct Cascade` at low/medium budgets (`$0.10–$0.45`) because universal resampling starves frontier escalations; **Adaptive VoI (`SC-1`)** sits strictly above both curves across the entire budget range.")
-    log("   - *Panel (b) Latency:* Saves `50–80 ms` at every accuracy level vs. `Uniform +1` and beats `Direct Cascade` across all accuracy targets above `0.72`.")
+    log("   - *Panel (b) Latency:* Saves `50–80 ms` at every accuracy level vs. `Uniform +1`. Adaptive resampling reduces modeled latency at some higher-accuracy targets, including 0.80.")
     log("3. **Zero-Loss Fairness Knee & Anti-Dumping Savings (`plots/pareto_4_fairness_welfare.svg`):**")
     log("   - *Panel (a):* Moving from `Walrasian` to the `Fisher Knee` shifts horizontally right (`MinLift`: `0.132 -> 0.150`) with near-zero vertical drop in global lift (`PoF` ~0–1%).")
-    log("   - *Panel (b):* As per-tenant budget caps grow (`$0.20 -> $0.70`), `Linear Fisher (Sol. B)` marches right to `$0.68/query` (dumping 100% of budget on an already `94%`-accurate easy tenant), while **QL-Fisher (Sol. C)** stays pinned on the left (`$0.12–$0.21/query`), saving **60–70% of real API dollars**.")
+    log("   - *Panel (b):* As per-tenant budget caps grow (`$0.20 -> $0.70`), `Linear Fisher (Sol. B)` marches right to `$0.68/query` (dumping 100% of budget on an already `94%`-accurate easy tenant), while **QL-Fisher (Sol. C)** stays pinned on the left (`$0.12–$0.21/query`), saving **60–70% of simulated API spend**.")
     log("4. **Strict Risk–Accuracy Dominance Over Single-Head Routers (`plots/pareto_5_risk_accuracy.svg`):**")
     log("   - `Binary Disagreement` (`6.3%` damaged correct answers, `0.629` acc) and `Confidence` (`5.5%` damage, `0.627` acc) are stuck at single operating points because they lack a target-uncertainty head. Sweeping `gamma in [1.5, 3.0]` places **Two-Head + Market** strictly up-and-left of `Binary Disagreement` (higher accuracy `0.644` *and* fewer broken answers) and reaches low-damage safety regimes (`4.8%` at `gamma = 3.0`) inaccessible to single-head baselines.")
     log("5. **Bandit Cold-Start Dominance & `5–10%` Verification Knee (`plots/pareto_6_bandit_hybrid.svg`):**")

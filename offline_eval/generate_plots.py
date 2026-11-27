@@ -27,6 +27,7 @@ from estimators import (
 )
 from markets import (
     find_optimal_price_for_budget,
+    run_random_routing,
     run_online_walrasian,
     run_online_walrasian_voi,
     run_uniform_resample_walrasian,
@@ -288,6 +289,34 @@ def _trace_2model_curve(estimator, va: List[QueryRecord], te: List[QueryRecord],
     return pts
 
 
+def _trace_random_curve(va: List[QueryRecord], te: List[QueryRecord], target: str, n_seeds: int = 20) -> List[Tuple[float, float]]:
+    if target == "mid":
+        vrc = [r.cost_t_mid for r in va]
+        trc, ttc = [r.cost_t_mid for r in te], [r.t_mid_correct for r in te]
+    else:
+        vrc = [r.cost_t_front for r in va]
+        trc, ttc = [r.cost_t_front for r in te], [r.t_front_correct for r in te]
+
+    acc_c = sum(r.c_correct for r in te) / len(te)
+    acc_t = sum(ttc) / len(ttc)
+    mean_vc = sum(vrc) / len(vrc)
+    mean_c = sum(trc) / len(trc)
+    pts = [(0.0, acc_c)]
+    for frac in [0.08, 0.16, 0.25, 0.35, 0.48, 0.62, 0.78, 0.90]:
+        B = frac * mean_c
+        q0 = min(1.0, max(0.0, B / max(mean_vc, 1e-9)))
+        c_sum, a_sum = 0.0, 0.0
+        for s_i in range(n_seeds):
+            outs = run_random_routing(te, trc, ttc, target_budget=B, q_init=q0, eta=0.05, online=True, seed=7000 + s_i)
+            s = summarize_outcomes(outs, B)
+            c_sum += s["avg_cost"]
+            a_sum += s["acc"]
+        pts.append((c_sum / n_seeds, a_sum / n_seeds))
+    pts.append((mean_c, acc_t))
+    pts.sort(key=lambda z: z[0])
+    return pts
+
+
 def generate_all_plots() -> List[str]:
     out_dir = os.path.join(os.path.dirname(__file__), "plots")
     os.makedirs(out_dir, exist_ok=True)
@@ -307,6 +336,7 @@ def generate_all_plots() -> List[str]:
     est_bin_m = BinaryDisagreementEstimator().fit(tr_m, va_m)
     est_two_m = TwoHeadSoftEstimator(calibration="temperature").fit(tr_m, va_m)
 
+    c_rand_mid = _trace_random_curve(va_m, te_m, "mid")
     c_conf_mid = _trace_2model_curve(est_conf, va_m, te_m, "mid", 0.0)
     c_bin_mid = _trace_2model_curve(est_bin_m, va_m, te_m, "mid", 0.0)
     c_two_mid = _trace_2model_curve(est_two_m, va_m, te_m, "mid", 1.0)
@@ -321,6 +351,7 @@ def generate_all_plots() -> List[str]:
     tr_p, va_p, te_p = ds_mmlu[:1500], ds_mmlu[1500:2000], ds_mmlu[2000:]
     est_bin_p = BinaryDisagreementEstimator().fit(tr_p, va_p)
     est_two_p = TwoHeadSoftEstimator(calibration="temperature").fit(tr_p, va_p)
+    c_rand_fr = _trace_random_curve(va_p, te_p, "front")
     c_conf_fr = _trace_2model_curve(est_conf, va_p, te_p, "front", 0.0)
     c_bin_fr = _trace_2model_curve(est_bin_p, va_p, te_p, "front", 0.0)
     c_two_fr = _trace_2model_curve(est_two_p, va_p, te_p, "front", 0.2)
@@ -339,7 +370,7 @@ def generate_all_plots() -> List[str]:
     )
     p1a.draw_axes_and_grid()
     p1a.add_shaded_between_random(c_two_mid, (0.0, acc_c_m), (mean_cm, acc_tm_m), PALETTE["ours"], 0.14)
-    p1a.add_line([(0.0, acc_c_m), (mean_cm, acc_tm_m)], PALETTE["gray"], 1.6, "5,4", markers=False)
+    p1a.add_line(c_rand_mid, PALETTE["gray"], 1.6, "5,4", markers=False)
     p1a.add_line(c_orac_mid, PALETTE["oracle"], 1.8, "3,3", markers=False)
     p1a.add_line(c_conf_mid, PALETTE["conf"], 2.2)
     p1a.add_line(c_bin_mid, PALETTE["binary"], 2.2)
@@ -361,7 +392,7 @@ def generate_all_plots() -> List[str]:
     )
     p1b.draw_axes_and_grid()
     p1b.add_shaded_between_random(c_two_fr, (0.0, acc_c_p), (mean_cp, acc_tf_p), PALETTE["ours"], 0.14)
-    p1b.add_line([(0.0, acc_c_p), (mean_cp, acc_tf_p)], PALETTE["gray"], 1.6, "5,4", markers=False)
+    p1b.add_line(c_rand_fr, PALETTE["gray"], 1.6, "5,4", markers=False)
     p1b.add_line(c_orac_fr, PALETTE["oracle"], 1.8, "3,3", markers=False)
     p1b.add_line(c_conf_fr, PALETTE["conf"], 2.2)
     p1b.add_line(c_bin_fr, PALETTE["binary"], 2.2)
